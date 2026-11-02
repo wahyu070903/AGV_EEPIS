@@ -1,0 +1,1 @@
+/home/orsted-793/AGV_EEPIS/src/ldlidar_ros2/scripts/create_udev_rules.sh

@@ -1,0 +1,336 @@
+<?xml version="1.0" ?>
+<robot name="model" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:include filename="$(find agv_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find agv_description)/urdf/model.ros2control" />
+<xacro:include filename="$(find agv_description)/urdf/model.gazebo" />
+<xacro:include filename="$(find agv_description)/urdf/sensors.xacro" />
+
+<link name="base_link">
+  <inertial>
+    <origin xyz="0.1595846051428766 0.001628061693118389 0.3212324983015764" rpy="0 0 0"/>
+    <mass value="74.92687542221871"/>
+    <inertia ixx="11.521815" iyy="13.012549" izz="19.198561" ixy="-0.104416" iyz="-0.011996" ixz="-0.669571"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="steering_1">
+  <inertial>
+    <origin xyz="-0.0002292488980326907 -0.03933024782494826 -0.17867777408636726" rpy="0 0 0"/>
+    <mass value="76.54947604055778"/>
+    <inertia ixx="3.654942" iyy="2.105298" izz="4.532864" ixy="-0.033032" iyz="-0.01099" ixz="0.024409"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.0 -0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/steering_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 -0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/steering_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="rr_wheel_1">
+  <inertial>
+    <origin xyz="3.298326510048355e-07 -0.05488071442175224 -1.3094392831147772e-07" rpy="0 0 0"/>
+    <mass value="8.066605493230483"/>
+    <inertia ixx="0.102004" iyy="0.184234" izz="0.102004" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 0.335 0.27" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/rr_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.0 0.335 0.27" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/rr_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="lr_wheel_1">
+  <inertial>
+    <origin xyz="-6.410595517536421e-08 0.054880694868648994 -4.107795414931559e-08" rpy="0 0 0"/>
+    <mass value="8.066582577854387"/>
+    <inertia ixx="0.102003" iyy="0.184233" izz="0.102003" ixy="0.0" iyz="-0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.0 -0.335 0.27" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/lr_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.0 -0.335 0.27" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/lr_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="stacker_1">
+  <inertial>
+    <origin xyz="0.1667105127366031 0.2899679742039218 -0.20090477981280133" rpy="0 0 0"/>
+    <mass value="114.38554635922912"/>
+    <inertia ixx="43.717987" iyy="40.031482" izz="16.275385" ixy="-0.000734" iyz="0.001845" ixz="5.713124"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.849999 0.290502 -0.114" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/stacker_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.849999 0.290502 -0.114" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/stacker_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="rf_wheel_1">
+  <inertial>
+    <origin xyz="4.713639616404919e-07 0.03000045322132716 5.773159728050814e-15" rpy="0 0 0"/>
+    <mass value="0.29853713005801513"/>
+    <inertia ixx="0.000202" iyy="0.000278" izz="0.000202" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-1.659999 0.350502 0.4615" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/rf_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-1.659999 0.350502 0.4615" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/rf_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="lf_wheel_1">
+  <inertial>
+    <origin xyz="4.7136395964209044e-07 0.030000453221327716 8.049116928532385e-15" rpy="0 0 0"/>
+    <mass value="0.29853713005801513"/>
+    <inertia ixx="0.000202" iyy="0.000278" izz="0.000202" ixy="-0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-1.659999 -0.289498 0.4615" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/lf_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-1.659999 -0.289498 0.4615" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/lf_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="fork_1">
+  <inertial>
+    <origin xyz="-0.8905779927845272 1.7050984532213205 -0.4077146416267014" rpy="0 0 0"/>
+    <mass value="29.10153015506912"/>
+    <inertia ixx="2.520675" iyy="3.044447" izz="4.071024" ixy="0.020622" iyz="0.037495" ixz="0.767025"/>
+  </inertial>
+  <visual>
+    <origin xyz="-2.081831 1.7056 -0.252765" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/fork_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-2.081831 1.7056 -0.252765" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find agv_description)/meshes/fork_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="left_lidar_link">
+  <inertial>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <mass value="0.1"/>
+    <inertia ixx="0.0001" iyy="0.0001" izz="0.0001" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.03" length="0.012"/>
+    </geometry>
+    <material name="red"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.03" length="0.012"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="right_lidar_link">
+  <inertial>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <mass value="0.1"/>
+    <inertia ixx="0.0001" iyy="0.0001" izz="0.0001" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.03" length="0.012"/>
+    </geometry>
+    <material name="red"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.03" length="0.012"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="merge_lidar_link">
+  <inertial>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <mass value="0.1"/>
+    <inertia ixx="0.0001" iyy="0.0001" izz="0.0001" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.03" length="0.012"/>
+    </geometry>
+    <material name="red"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.03" length="0.012"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="depthcam_link">
+  <inertial>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <mass value="0.1"/>
+    <inertia ixx="0.0001" iyy="0.0001" izz="0.0001" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <box size="0.05 0.05 0.05"/>
+    </geometry>
+    <material name="red"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+    <geometry>
+      <box size="0.05 0.05 0.05"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="steering_joint" type="revolute">
+  <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="steering_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.453786" lower="-0.453786" effort="100" velocity="100"/>
+</joint>
+
+<joint name="rr_wheel_joint" type="continuous">
+  <origin xyz="0.0 -0.335 -0.27" rpy="0 0 0"/>
+  <parent link="steering_1"/>
+  <child link="rr_wheel_1"/>
+  <axis xyz="0.0 -1.0 0.0"/>
+</joint>
+
+<joint name="lr_wheel_joint" type="continuous">
+  <origin xyz="0.0 0.335 -0.27" rpy="0 0 0"/>
+  <parent link="steering_1"/>
+  <child link="lr_wheel_1"/>
+  <axis xyz="0.0 1.0 0.0"/>
+</joint>
+
+<joint name="Rigid 16" type="fixed">
+  <origin xyz="0.849999 -0.290502 0.114" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="stacker_1"/>
+</joint>
+
+<joint name="rf_wheel_joint" type="continuous">
+  <origin xyz="0.81 -0.06 -0.5755" rpy="0 0 0"/>
+  <parent link="stacker_1"/>
+  <child link="rf_wheel_1"/>
+  <axis xyz="0.0 -1.0 -0.0"/>
+</joint>
+
+<joint name="lf_wheel_joint" type="continuous">
+  <origin xyz="0.81 0.58 -0.5755" rpy="0 0 0"/>
+  <parent link="stacker_1"/>
+  <child link="lf_wheel_1"/>
+  <axis xyz="0.0 -1.0 -0.0"/>
+</joint>
+
+<joint name="lifter_joint" type="prismatic">
+  <origin xyz="1.231832 -1.415098 0.138765" rpy="0 0 0"/>
+  <parent link="stacker_1"/>
+  <child link="fork_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="1.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="left_lidar_joint" type="fixed">
+  <origin xyz="0.8 0.4 -0.32" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="left_lidar_link"/>
+</joint>
+
+<joint name="right_lidar_joint" type="fixed">
+  <origin xyz="0.8 -0.4 -0.32" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="right_lidar_link"/>
+</joint>
+
+<joint name="merge_lidar_joint" type="fixed">
+  <origin xyz="0.0 0.0 -0.32" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="merge_lidar_link"/>
+</joint>
+
+<joint name="depthcam_joint" type="fixed">
+  <origin xyz="-0.35 0.0 0.45" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="depthcam_link"/>
+</joint>
+
+
+</robot>
