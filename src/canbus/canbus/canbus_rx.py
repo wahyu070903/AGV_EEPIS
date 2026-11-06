@@ -14,19 +14,19 @@ MESSAGE_TABLE = {
     },
 
     0x011: {
-        "name": "right",
+        "name": "steering",
         "dlc": 4,
-        "fmt": "<i",
-        "group": "enc_ticks",
+        "fmt": "<f",
+        "group": "steering",
         "slice": (0, 1),
     },
     
     0x012: {
-        "name": "left",
+        "name": "wheel",
         "dlc": 4,
         "fmt": "<i",
-        "group": "enc_ticks",
-        "slice": (1, 2),
+        "group": "wheel",
+        "slice": (0, 1),
     },
 
     0x020: {
@@ -48,7 +48,8 @@ MESSAGE_TABLE = {
 
 GROUP_TOPICS = {
     "ultrasonic": "/ultrasonic",
-    "enc_ticks": "/low_level/enc_ticks",
+    "steering": "/low_level/steering",
+    "wheel": "/low_level/wheel",
     "ll_status" : "/low_level/status",
 }
 
@@ -117,7 +118,7 @@ class CanBusRX(Node):
         self._update_group(spec["group"], spec["slice"], values)
 
     def _get_ros_message_type(self, fmt):
-        if fmt == "<ff":
+        if fmt == "<f" or fmt == "<ff":
             return Float32MultiArray
 
         elif fmt == "<i":
