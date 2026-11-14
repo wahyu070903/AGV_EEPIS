@@ -23,7 +23,7 @@ function(ament_cmake_symlink_install_directory cmake_current_source_dir)
 
   # make destination absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/orsted-793/AGV_EEPIS/install/ascamera/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/orsted/AGV_EEPIS/install/ascamera/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -128,7 +128,7 @@ function(ament_cmake_symlink_install_files cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/orsted-793/AGV_EEPIS/install/ascamera/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/orsted/AGV_EEPIS/install/ascamera/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -186,7 +186,7 @@ function(ament_cmake_symlink_install_programs cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/orsted-793/AGV_EEPIS/install/ascamera/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/orsted/AGV_EEPIS/install/ascamera/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -256,7 +256,7 @@ function(ament_cmake_symlink_install_targets)
 
     # make destination an absolute path and ensure that it exists
     if(NOT IS_ABSOLUTE "${destination}")
-      set(destination "/home/orsted-793/AGV_EEPIS/install/ascamera/${destination}")
+      set(destination "/home/orsted/AGV_EEPIS/install/ascamera/${destination}")
     endif()
     if(NOT EXISTS "${destination}")
       file(MAKE_DIRECTORY "${destination}")
@@ -316,49 +316,49 @@ message(STATUS "Execute custom install script")
 # begin of custom install code
 
 # install("TARGETS" "ascamera_node" "DESTINATION" "lib/ascamera")
-include("/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
+include("/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_symlink_install_targets_0_${CMAKE_INSTALL_CONFIG_NAME}.cmake")
 
 # install(DIRECTORY "launch" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_directory("/home/orsted-793/AGV_EEPIS/src/ascamera" DIRECTORY "launch" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_directory("/home/orsted/AGV_EEPIS/src/ascamera" DIRECTORY "launch" "DESTINATION" "share/ascamera")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/ascamera" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/ascamera" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/ascamera" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/ascamera" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/ascamera" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/ascamera" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/ascamera" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/ascamera" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
 
 # install(FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/ascamera/environment")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/ascamera/environment")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/ascamera/environment")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/ascamera/environment")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/ascamera/environment")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/ascamera/environment")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/ascamera/environment")
 
 # install(FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/ascamera/environment")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/ascamera/environment")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/ascamera/environment")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/ascamera/environment")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/ascamera/environment")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/ascamera/environment")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/ascamera/environment")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/ascamera")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/ascamera")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/ascamera")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/ascamera")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/ascamera")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/ascamera")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/ascamera")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/ascamera")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/ascamera")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/ascamera")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/packages/ascamera" "DESTINATION" "share/ament_index/resource_index/packages")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/packages/ascamera" "DESTINATION" "share/ament_index/resource_index/packages")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/packages/ascamera" "DESTINATION" "share/ament_index/resource_index/packages")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_index/share/ament_index/resource_index/packages/ascamera" "DESTINATION" "share/ament_index/resource_index/packages")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig.cmake" "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig-version.cmake" "DESTINATION" "share/ascamera/cmake")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig.cmake" "/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig-version.cmake" "DESTINATION" "share/ascamera/cmake")
+# install(FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig.cmake" "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig-version.cmake" "DESTINATION" "share/ascamera/cmake")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig.cmake" "/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_core/ascameraConfig-version.cmake" "DESTINATION" "share/ascamera/cmake")
 
-# install(FILES "/home/orsted-793/AGV_EEPIS/src/ascamera/package.xml" "DESTINATION" "share/ascamera")
-ament_cmake_symlink_install_files("/home/orsted-793/AGV_EEPIS/src/ascamera" FILES "/home/orsted-793/AGV_EEPIS/src/ascamera/package.xml" "DESTINATION" "share/ascamera")
+# install(FILES "/home/orsted/AGV_EEPIS/src/ascamera/package.xml" "DESTINATION" "share/ascamera")
+ament_cmake_symlink_install_files("/home/orsted/AGV_EEPIS/src/ascamera" FILES "/home/orsted/AGV_EEPIS/src/ascamera/package.xml" "DESTINATION" "share/ascamera")

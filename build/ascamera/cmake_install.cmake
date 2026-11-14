@@ -1,8 +1,8 @@
-# Install script for directory: /home/orsted-793/AGV_EEPIS/src/ascamera
+# Install script for directory: /home/orsted/AGV_EEPIS/src/ascamera
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/orsted-793/AGV_EEPIS/install/ascamera")
+  set(CMAKE_INSTALL_PREFIX "/home/orsted/AGV_EEPIS/install/ascamera")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -43,7 +43,7 @@ if(NOT DEFINED CMAKE_OBJDUMP)
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  include("/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_symlink_install/ament_cmake_symlink_install.cmake")
+  include("/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_symlink_install/ament_cmake_symlink_install.cmake")
 endif()
 
 if(CMAKE_INSTALL_COMPONENT)
@@ -54,5 +54,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/orsted-793/AGV_EEPIS/build/ascamera/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/orsted/AGV_EEPIS/build/ascamera/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

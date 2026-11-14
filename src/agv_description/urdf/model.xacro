@@ -6,6 +6,14 @@
 <xacro:include filename="$(find agv_description)/urdf/model.gazebo" />
 <xacro:include filename="$(find agv_description)/urdf/sensors.xacro" />
 
+<link name="base_footprint"></link>
+
+<joint name="base_joint" type="fixed">
+  <parent link="base_footprint"/>
+  <child link="base_link"/>
+  <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+</joint>
+
 <link name="base_link">
   <inertial>
     <origin xyz="0.1595846051428766 0.001628061693118389 0.3212324983015764" rpy="0 0 0"/>

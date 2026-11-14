@@ -13,7 +13,7 @@ class CanBridge(Node):
 
         self.bus = can.Bus(
             interface="socketcan",
-            channel="can0",
+            channel="canable",
             bitrate=500000
         )
 

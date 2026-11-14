@@ -20,12 +20,12 @@ def generate_launch_description():
             {'laser_scan_topic_name': 'right_scan'},
             {'point_cloud_2d_topic_name': 'right_pcloud'},
             {'frame_id': 'right_laser'},
-            {'port_name': '/dev/ttyUSB1'},  # TODO: gimana caranya ttyUSB* nggak berubah (fix)
+            {'port_name': '/dev/lidar_right'},  # TODO: gimana caranya ttyUSB* nggak berubah (fix)
             {'serial_baudrate': 230400},
             {'laser_scan_dir': True},
-            {'enable_angle_crop_func': False},
-            {'angle_crop_min': 135.0},  # unit is degress
-            {'angle_crop_max': 225.0},  # unit is degress
+            {'enable_angle_crop_func': True},
+            {'angle_crop_min': 90.0},  # unit is degress
+            {'angle_crop_max': 270.0},  # unit is degress
             {'range_min': 0.02}, # unit is meter
             {'range_max': 12.0}   # unit is meter
         ]
@@ -41,12 +41,12 @@ def generate_launch_description():
             {'laser_scan_topic_name': 'left_scan'},
             {'point_cloud_2d_topic_name': 'left_pcloud'},
             {'frame_id': 'left_laser'},
-            {'port_name': '/dev/ttyUSB0'},
+            {'port_name': '/dev/lidar_left'},
             {'serial_baudrate': 230400},
             {'laser_scan_dir': True},
-            {'enable_angle_crop_func': False},
-            {'angle_crop_min': 135.0},  # unit is degress
-            {'angle_crop_max': 225.0},  # unit is degress
+            {'enable_angle_crop_func': True},
+            {'angle_crop_min': 90.0},  # unit is degress
+            {'angle_crop_max': 270.0},  # unit is degress
             {'range_min': 0.02}, # unit is meter
             {'range_max': 12.0}   # unit is meter
         ]
@@ -56,14 +56,14 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         name='link_to_right_laser_tf_node',
-        arguments=['0','0','0','3.14159265','0','0','right_lidar_link','right_laser']
+        arguments=['0','0','0','-1.5707963268','0','0','right_lidar_link','right_laser']
     )
 
     link_to_left_laser_tf_node = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         name='link_to_left_laser_tf_node',
-        arguments=['0','0','0','0','0','0','left_lidar_link','left_laser']
+        arguments=['0','0','0','1.5707963268','0','0','left_lidar_link','left_laser']
     )
 
     ld = LaunchDescription()

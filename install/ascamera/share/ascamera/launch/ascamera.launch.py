@@ -1,1 +1,1 @@
-/home/orsted-793/AGV_EEPIS/src/ascamera/launch/ascamera.launch.py
+/home/orsted/AGV_EEPIS/src/ascamera/launch/ascamera.launch.py

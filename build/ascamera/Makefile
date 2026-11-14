@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/orsted-793/AGV_EEPIS/src/ascamera
+CMAKE_SOURCE_DIR = /home/orsted/AGV_EEPIS/src/ascamera
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/orsted-793/AGV_EEPIS/build/ascamera
+CMAKE_BINARY_DIR = /home/orsted/AGV_EEPIS/build/ascamera
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -142,9 +142,9 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/orsted-793/AGV_EEPIS/build/ascamera/CMakeFiles /home/orsted-793/AGV_EEPIS/build/ascamera//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/orsted/AGV_EEPIS/build/ascamera/CMakeFiles /home/orsted/AGV_EEPIS/build/ascamera//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/orsted-793/AGV_EEPIS/build/ascamera/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/orsted/AGV_EEPIS/build/ascamera/CMakeFiles 0
 .PHONY : all
 
 # The main clean target

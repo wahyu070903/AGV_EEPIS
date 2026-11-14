@@ -17,16 +17,16 @@ MESSAGE_TABLE = {
         "name": "steering",
         "dlc": 4,
         "fmt": "<f",
-        "group": "steering",
+        "group": "feedback",
         "slice": (0, 1),
     },
     
     0x012: {
         "name": "wheel",
         "dlc": 4,
-        "fmt": "<i",
-        "group": "wheel",
-        "slice": (0, 1),
+        "fmt": "<f",
+        "group": "feedback",
+        "slice": (1, 2),
     },
 
     0x020: {
@@ -48,9 +48,8 @@ MESSAGE_TABLE = {
 
 GROUP_TOPICS = {
     "ultrasonic": "/ultrasonic",
-    "steering": "/low_level/steering",
-    "wheel": "/low_level/wheel",
-    "ll_status" : "/low_level/status",
+    "feedback" : "/ll/feedback",
+    "ll_status" : "/ll/status",
 }
 
 

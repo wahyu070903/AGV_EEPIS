@@ -16,7 +16,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'sim',
-            default_value='false',
+            default_value='true',
             description='simulation mode',
         ),
 

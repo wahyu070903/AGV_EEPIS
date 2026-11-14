@@ -1,15 +1,14 @@
 import math
+import time
 
 import rclpy
-import time
 from rclpy.node import Node
-from rclpy.time import Time
 
 from geometry_msgs.msg import Twist, TransformStamped, Quaternion
 from nav_msgs.msg import Odometry
-from sensor_msgs.msg import JointState
-from std_msgs.msg import Float64, Float32MultiArray
-from tf2_ros import TransformBroadcaster, Buffer, TransformListener
+from std_msgs.msg import Float32MultiArray
+from tf2_ros import TransformBroadcaster
+
 
 def yaw_to_quaternion(yaw: float) -> Quaternion:
     q = Quaternion()
@@ -18,25 +17,17 @@ def yaw_to_quaternion(yaw: float) -> Quaternion:
     return q
 
 
+def clamp(value: float, low: float, high: float) -> float:
+    return max(low, min(value, high))
+
+
 class KinematicsAGV(Node):
+
+    MAX_DT = 1.0
+    V_EPS = 1e-3
+
     def __init__(self):
         super().__init__('kinematics_agv')
-
-        '''
-            Kinematic Parameters:
-            wheelbase (float)             : distance between front and rear axles in meters
-            wheel_radius (float)          : radius of the wheels in meters
-            max_steering_angle (float)    : maximum steering angle in radians
-            max_velocity (float)          : maximum velocity in m/s
-            odom_frame_id (str)           : frame ID for the odometry topic
-            base_frame_id (str)           : frame ID for the base link
-            publish_tf (bool)             : whether to publish TF transforms
-            publish_joint_state (bool)    : whether to publish joint states
-            steering_joint_name (str)     : name of the steering joint
-            wheel_joint_name (str)        : name of the primary wheel joint
-            wheel_joint_name_fallback (str): name of the fallback wheel joint
-            joint_state_timeout (float)   : timeout for joint state messages in seconds
-        '''
 
         self.declare_parameter('wheelbase', 1.965)
         self.declare_parameter('wheel_radius', 0.235)
@@ -45,66 +36,202 @@ class KinematicsAGV(Node):
         self.declare_parameter('odom_frame_id', 'odom')
         self.declare_parameter('base_frame_id', 'base_footprint')
         self.declare_parameter('publish_tf', True)
-        self.declare_parameter('publish_joint_state', False)
-        self.declare_parameter('steering_joint_name', 'steering_joint')
-        self.declare_parameter('wheel_joint_name', 'l_wheel_joint')
-        self.declare_parameter('wheel_joint_name_fallback', 'r_wheel_joint')
-        self.declare_parameter('joint_state_timeout', 0.5)
+
+        self.declare_parameter('cmd_vel_topic', '/cmd_vel')
+        self.declare_parameter('cmd_wheel_topic', '/ll/cmd_wheel')
+        self.declare_parameter('feedback_topic', '/ll/feedback')
+        self.declare_parameter('odom_topic', '/odom')
+        self.declare_parameter('control_rate', 50.0)
+        self.declare_parameter('cmd_timeout', 0.5)
+        self.declare_parameter('direct', False)
 
         self.L = self.get_parameter('wheelbase').value
+        self.wheel_radius = self.get_parameter('wheel_radius').value
         self.delta_max = self.get_parameter('max_steering_angle').value
+        self.v_max = self.get_parameter('max_velocity').value
+        self.publish_tf = self.get_parameter('publish_tf').value
+        self.odom_frame_id = self.get_parameter('odom_frame_id').value
+        self.base_frame_id = self.get_parameter('base_frame_id').value
+        self.cmd_timeout = self.get_parameter('cmd_timeout').value
+        control_rate = self.get_parameter('control_rate').value
+        self.direct_mode = self.get_parameter('direct').value
 
         self.x = 0.0
         self.y = 0.0
         self.theta = 0.0
 
-        self.last_IK_time = time.monotonic()
+        self.cmd_v = 0.0       # m/s
+        self.cmd_omega = 0.0   # rad/s
+        self.last_steering = 0.0
+        self.last_cmd_time = None
 
-        self.cmd_sub = self.create_subscription( 
-            Float32Multiarray,
-            '/low_level/wheel',
-            self.IK_update_pose, 
+        self.last_FK_time = None
+
+        self.feedback_sub = self.create_subscription(
+            Float32MultiArray,
+            self.get_parameter('feedback_topic').value,
+            self.forward_kinematics,
+            10
+        )
+
+        self.cmd_vel_sub = self.create_subscription(
+            Twist,
+            self.get_parameter('cmd_vel_topic').value,
+            self.cmd_vel_callback,
             10
         )
 
         self.odom_pub = self.create_publisher(
             Odometry,
-            '/odom',
+            self.get_parameter('odom_topic').value,
             10
         )
-    
-    def IK_update_pose(self, msg: Float32MultiArray):
+
+        self.cmd_wheel_pub = self.create_publisher(
+            Float32MultiArray,
+            self.get_parameter('cmd_wheel_topic').value,
+            10
+        )
+
+        self.control_timer = self.create_timer(
+            1.0 / control_rate,
+            self.control_loop
+        )
+
+        self.tf_broadcaster = TransformBroadcaster(self) if self.publish_tf else None
+
+    def rpm_to_mps(self, rpm: float) -> float:
+        """RPM roda -> kecepatan linear [m/s]."""
+        return rpm * 2.0 * math.pi * self.wheel_radius / 60.0
+
+    def mps_to_rpm(self, v: float) -> float:
+        """Kecepatan linear [m/s] -> RPM roda."""
+        return v * 60.0 / (2.0 * math.pi * self.wheel_radius)
+
+    def forward_kinematics(self, msg: Float32MultiArray):
+        """
+        Input  : msg.data = [wheel speed (RPM), steering angle (rad)]
+        Output : kecepatan linear v [m/s], kecepatan angular omega [rad/s],
+                lalu integrasi menjadi pose odometry (x [m], y [m], theta [rad])
+        """
+        if len(msg.data) < 2:
+            return
+
+        rpm = msg.data[0]
+        delta = clamp(msg.data[1], -self.delta_max, self.delta_max)
+
+        v = self.rpm_to_mps(rpm)                       # m/s
+        omega = (v / self.L) * math.tan(delta)         # rad/s
+
         now = time.monotonic()
-        dt = now - self.last_IK_time
-        
-        v = msg.linear.x
-        delta = msg.angular.z
-        delta = max(-self.delta_max, min(self.delta_max, delta))
+        if self.last_FK_time is None:
+            self.last_FK_time = now
+            return
+        dt = now - self.last_FK_time
+        self.last_FK_time = now
+        if dt <= 0.0 or dt > self.MAX_DT:
+            return
 
-        self.x += v * math.cos(self.theta) * dt
-        self.y += v * math.sin(self.theta) * dt
-        self.theta += (v / self.L) * math.tan(delta) * dt
+        # Integrasi pose (titik tengah heading agar lebih akurat)
+        theta_mid = self.theta + 0.5 * omega * dt
+        self.x += v * math.cos(theta_mid) * dt
+        self.y += v * math.sin(theta_mid) * dt
+        self.theta += omega * dt
+        self.theta = (self.theta + math.pi) % (2.0 * math.pi) - math.pi
 
-        self.theta = (self.theta + math.pi) % (2 * math.pi) - math.pi
+        stamp = self.get_clock().now().to_msg()
+        self.publish_odom(stamp, v, omega)
+        if self.tf_broadcaster is not None:
+            self.publish_transform(stamp)
 
-        self.publish_odom(now)
-
-        self.last_IK_time = now
-
-    def publish_odom(self, stamp):
+    def publish_odom(self, stamp, v: float, omega: float):
         odom_msg = Odometry()
-        odom_msg.header.stamp = self.stamp.to_msg()
-        odom_msg.header.frame_id = self.get_parameter('odom_frame_id').value
-        odom_msg.child_frame_id = self.get_parameter('base_frame_id').value
+        odom_msg.header.stamp = stamp
+        odom_msg.header.frame_id = self.odom_frame_id
+        odom_msg.child_frame_id = self.base_frame_id
 
         odom_msg.pose.pose.position.x = self.x
         odom_msg.pose.pose.position.y = self.y
         odom_msg.pose.pose.position.z = 0.0
+        odom_msg.pose.pose.orientation = yaw_to_quaternion(self.theta)
 
-        q = yaw_to_quaternion(self.theta)
-        odom_msg.pose.pose.orientation = q
+        # Twist dinyatakan dalam frame base (child_frame_id)
+        odom_msg.twist.twist.linear.x = v          # m/s
+        odom_msg.twist.twist.angular.z = omega     # rad/s
 
-        # Publish the odometry message
         self.odom_pub.publish(odom_msg)
 
+    def publish_transform(self, stamp):
+        t = TransformStamped()
+        t.header.stamp = stamp
+        t.header.frame_id = self.odom_frame_id
+        t.child_frame_id = self.base_frame_id
+        t.transform.translation.x = self.x
+        t.transform.translation.y = self.y
+        t.transform.translation.z = 0.0
+        t.transform.rotation = yaw_to_quaternion(self.theta)
+        self.tf_broadcaster.sendTransform(t)
 
+
+    def cmd_vel_callback(self, msg: Twist):
+        self.cmd_v = msg.linear.x        # m/s
+        self.cmd_omega = msg.angular.z   # rad/s
+        self.last_cmd_time = self.get_clock().now()
+
+    def inverse_kinematics(self, v: float, omega: float):
+        """
+        Input  : v [m/s], omega [rad/s]
+        Output : wheel speed [RPM], steering angle [rad]
+        """
+
+        if self.direct_mode:
+            wheel_rpm = v
+            delta = omega
+        else:
+            v = clamp(v, -self.v_max, self.v_max)
+
+            if abs(v) < self.V_EPS:
+                v = 0.0
+                delta = self.last_steering
+
+            else:
+                delta = math.atan(self.L * omega / v)
+                if abs(delta) > self.delta_max:
+                    delta = clamp(delta, -self.delta_max, self.delta_max)
+
+            self.last_steering = delta
+            wheel_rpm = self.mps_to_rpm(v)
+
+        return wheel_rpm, delta
+
+    def control_loop(self):
+        now = self.get_clock().now()
+        stale = (
+            self.last_cmd_time is None
+            or (now - self.last_cmd_time).nanoseconds * 1e-9 > self.cmd_timeout
+        )
+
+        v, omega = (0.0, 0.0) if stale else (self.cmd_v, self.cmd_omega)
+
+        wheel_rpm, steering = self.inverse_kinematics(v, omega)
+
+        out = Float32MultiArray()
+        out.data = [float(wheel_rpm), float(steering)]   # [RPM, rad]
+        self.cmd_wheel_pub.publish(out)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = KinematicsAGV()
+
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

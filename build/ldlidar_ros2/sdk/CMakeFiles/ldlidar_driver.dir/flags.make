@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/orsted-793/AGV_EEPIS/src/ldlidar_ros2/include -I/home/orsted-793/AGV_EEPIS/src/ldlidar_ros2/sdk/include
+CXX_INCLUDES = -I/home/orsted/AGV_EEPIS/src/ldlidar_ros2/include -I/home/orsted/AGV_EEPIS/src/ldlidar_ros2/sdk/include
 
 CXX_FLAGS = -std=gnu++14 -Wall -Wextra -Wpedantic
 

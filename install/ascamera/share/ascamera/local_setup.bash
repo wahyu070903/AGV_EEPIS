@@ -1,1 +1,1 @@
-/home/orsted-793/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.bash
+/home/orsted/AGV_EEPIS/build/ascamera/ament_cmake_environment_hooks/local_setup.bash

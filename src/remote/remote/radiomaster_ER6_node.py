@@ -109,14 +109,20 @@ class RadioReceiver(Node):
 
         super().__init__('radio_receiver')
 
-        self.declare_parameter('port', '/dev/ttyUSB0')
-        self.port = self.get_parameter('port').value
-
+        self.declare_parameter('port', '/dev/remote')
         self.declare_parameter('baudrate', 420000)
+        self.declare_parameter('sim', True)
+
+        # TODO: Samakan dengan spesifikasi aktual 
+        self.declare_parameter('max_velocity', 500) # rpm
+        self.declare_parameter('max_steering', 0.4537856055) # rad  (26deg)
+
+        self.port = self.get_parameter('port').value
         self.baudrate = self.get_parameter('baudrate').value
-        
-        self.declare_parameter('sim', False)
         self.sim = self.get_parameter('sim').value
+        self.max_v = self.get_parameter('max_velocity').value
+        self.max_omega = self.get_parameter('max_steering').value
+
         self.lastNoData = None
         self.warnIsprinted = False
 
@@ -201,13 +207,15 @@ class RadioReceiver(Node):
                     msg_twist = Twist()
                     throttle = channels[1]
                     steering = channels[3]
-                    msg_twist.linear.x = float(throttle)
+                    cmd_data = self.percent_to_cmd(throttle, steering)
+
+                    msg_twist.linear.x = float(cmd_data[0])
                     msg_twist.linear.y = 0.0
                     msg_twist.linear.z = 0.0
 
                     msg_twist.angular.x = 0.0
                     msg_twist.angular.y = 0.0
-                    msg_twist.angular.z = float(steering)
+                    msg_twist.angular.z = float(cmd_data[1])
 
                     self.simPublisher.publish(msg_twist)
 
@@ -216,6 +224,13 @@ class RadioReceiver(Node):
             self.get_logger().error(
                 f'\033[91m[Remote] Serial error: {e}\033[0m'
             )
+    
+    def percent_to_cmd(self, throttle_percent, steering_percent):
+        linear_speed = self.max_v * throttle_percent / 100
+        steering = self.max_omega * steering_percent / 100 
+        
+        return [linear_speed, steering] 
+
 
 
 def main(args=None):

@@ -83,20 +83,37 @@ class ScanMerger(Node):
         self.scans[i] = msg
         self.recv_time[i] = self.get_clock().now()
 
+    # def _lookup(self, scan):
+    #     try:
+    #         return self.tf_buffer.lookup_transform(
+    #             self.target_frame, scan.header.frame_id,
+    #             Time.from_msg(scan.header.stamp), timeout=Duration(seconds=0.05))
+    #     except TransformException:
+    #         try: 
+    #             return self.tf_buffer.lookup_transform(
+    #                 self.target_frame, scan.header.frame_id, Time())
+    #         except TransformException as e:
+    #             self.get_logger().warn(
+    #                 f'TF {scan.header.frame_id}->{self.target_frame} failed: {e}',
+    #                 throttle_duration_sec=2.0)
+    #             return None
+
+    
     def _lookup(self, scan):
         try:
             return self.tf_buffer.lookup_transform(
-                self.target_frame, scan.header.frame_id,
-                Time.from_msg(scan.header.stamp), timeout=Duration(seconds=0.05))
-        except TransformException:
-            try: 
-                return self.tf_buffer.lookup_transform(
-                    self.target_frame, scan.header.frame_id, Time())
-            except TransformException as e:
-                self.get_logger().warn(
-                    f'TF {scan.header.frame_id}->{self.target_frame} failed: {e}',
-                    throttle_duration_sec=2.0)
-                return None
+                self.target_frame,
+                scan.header.frame_id,
+                Time()
+            )
+
+        except TransformException as e:
+            self.get_logger().warn(
+                f'TF {scan.header.frame_id}->{self.target_frame} failed: {e}',
+                throttle_duration_sec=2.0
+            )
+            return None
+
 
     def _to_target_polar(self, scan):
         n = len(scan.ranges)
@@ -137,6 +154,7 @@ class ScanMerger(Node):
 
         out_r = np.hypot(x, y)
         out_a = np.arctan2(y, x)
+        
         return out_a, out_r, it
 
     def _publish(self):

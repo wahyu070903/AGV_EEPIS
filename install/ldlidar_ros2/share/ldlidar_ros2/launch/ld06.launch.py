@@ -1,1 +1,1 @@
-/home/orsted-793/AGV_EEPIS/src/ldlidar_ros2/launch/ld06.launch.py
+/home/orsted/AGV_EEPIS/src/ldlidar_ros2/launch/ld06.launch.py

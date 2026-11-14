@@ -15,6 +15,7 @@ def generate_launch_description():
     # nav       = navigation
     # map       = mapping from existing database
     # map-new   = mapping from zero
+    # remote    = manual operation with remote (no mapping)
         
     mode = LaunchConfiguration('mode')
     model = LaunchConfiguration('model')
@@ -26,43 +27,60 @@ def generate_launch_description():
     )
 
     model_declare = DeclareLaunchArgument(
-        name='mode',
+        name='model',
         default_value='ddmr',
         description='robot model ddmr/agv'
     )
 
-    is_mapping = PythonExpression([
-        "'", mode, "' in ['map', 'map-new']"
-    ])
+    is_mapping = IfCondition(
+        PythonExpression([
+            "'", mode, "' in ['map', 'map-new']"
+        ])
+    )
+
+    is_navigating = IfCondition(
+        EqualsSubstitution(mode, 'nav')
+    )
+
+    is_manual_remote = IfCondition(
+        EqualsSubstitution(mode, 'remote')
+    )
+
+    is_camera_active = IfCondition(
+        PythonExpression([
+            "'", mode, "' in ['map', 'map-new', 'nav']"
+        ])
+    )
+
+    is_remote_active = IfCondition(
+        PythonExpression([
+            "'", mode, "' in ['map', 'map-new', 'remote']"
+        ])
+    )
 
     share_dir = get_package_share_directory('bringup')
     rviz_config_file = os.path.join(share_dir, 'rviz', 'robot.rviz')
     
-    robot_description = IncludeLaunchDescription(
+    # NOTE: Below is always active node at any mode
+    robot_description_ddmr = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [FindPackageShare('ddmr_description'), 'launch', 'display.launch.py']
             )
+        ), 
+        condition = IfCondition(
+            EqualsSubstitution(model, 'ddmr')
         )
     )
 
-    remote_node = IncludeLaunchDescription(
+    robot_description_agv = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
-                [FindPackageShare('remote'), 'launch', 'radiomaster_ER6.launch.py']
+                [FindPackageShare('agv_description'), 'launch', 'display.launch.py']
             )
         ),
-        condition=IfCondition(is_mapping),
-        launch_arguments={
-            'sim' : 'true'
-        }.items()
-    )
-
-    camera_node = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution(
-                [FindPackageShare('ascamera'), 'launch','hp60c.launch.py']
-            )
+        condition = IfCondition(
+            EqualsSubstitution(model, 'agv')
         )
     )
 
@@ -74,6 +92,55 @@ def generate_launch_description():
         )
     )
 
+    kinematics_node = Node(
+        package='drive_controller',
+        executable='agv_kinec_node',
+        output='screen',
+        parameters=[{
+            'direct': PythonExpression([
+                "'", mode, "' in ['map', 'map-new', 'remote']"
+            ])
+        }]
+    )
+
+    # NOTE: Mode dependent active node
+    remote_node = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare('remote'), 'launch', 'radiomaster_ER6.launch.py']
+            )
+        ),
+        condition=is_remote_active,
+        launch_arguments={
+            'sim' : 'true'
+        }.items()
+    )
+
+    camera_node = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare('ascamera'), 'launch','hp60c.launch.py']
+            )
+        ),
+        condition=is_camera_active
+    )
+
+    lidar_node = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare('ldlidar_ros2'),'launch','mylidar.launch.py']
+            )
+        ),
+        condition=is_camera_active
+    )
+
+    scan_merger_node =  Node(
+        package='scan_merger',
+        executable='scan_merger',
+        output='screen',
+        condition=is_camera_active
+    )
+
     slam_mapping_node = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
@@ -83,7 +150,7 @@ def generate_launch_description():
         launch_arguments={
             'mode': mode,
         }.items(),
-        condition=IfCondition(is_mapping)
+        condition=is_mapping
     )
 
     slam_localization_node = IncludeLaunchDescription(
@@ -95,7 +162,7 @@ def generate_launch_description():
         launch_arguments={
             'use_sim_time': 'false',
         }.items(),
-        condition=IfCondition(EqualsSubstitution(mode, 'nav'))
+        condition=is_navigating
     )
 
     slam_navigation_node = IncludeLaunchDescription(
@@ -107,7 +174,7 @@ def generate_launch_description():
         launch_arguments={
             'use_sim_time': 'false',
         }.items(),
-        condition=IfCondition(EqualsSubstitution(mode, 'nav'))
+        condition=is_navigating
     )
 
     display_node =  Node(
@@ -116,18 +183,8 @@ def generate_launch_description():
         name='rviz2',
         output='screen',
         arguments=['-d', rviz_config_file],
-        parameters=[{'use_sim_time': True}],
-        condition=IfCondition(EqualsSubstitution(mode, 'nav'))
-    )
-
-    kinematics_node = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution([
-                FindPackageShare('drive_controller'),
-                'launch',
-                'bringup.launch.py'
-            ])
-        )
+        parameters=[{'use_sim_time': False}],
+        condition=is_navigating
     )
 
     camera_tf_link = Node(
@@ -141,16 +198,18 @@ def generate_launch_description():
             "--roll", "1.57",
             "--pitch", "3.14",
             "--yaw", "1.57",
-            "--frame-id", 'camera_link',
+            "--frame-id", 'depthcam_link',
             "--child-frame-id", 'ascamera_hp60c_camera_link_0',
         ],
+        condition=is_camera_active
     )
 
     return LaunchDescription([
         mode_declare,
         model_declare,
 
-        robot_description,
+        robot_description_ddmr,
+        robot_description_agv,
         canbus_node,
         remote_node,
 
@@ -159,6 +218,9 @@ def generate_launch_description():
 
         camera_node,
         camera_tf_link,
+        lidar_node,
+        scan_merger_node,
+
         slam_mapping_node,
         slam_localization_node,
         slam_navigation_node,

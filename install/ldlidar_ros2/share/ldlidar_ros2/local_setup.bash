@@ -1,1 +1,1 @@
-/home/orsted-793/AGV_EEPIS/build/ldlidar_ros2/ament_cmake_environment_hooks/local_setup.bash
+/home/orsted/AGV_EEPIS/build/ldlidar_ros2/ament_cmake_environment_hooks/local_setup.bash

@@ -1,8 +1,8 @@
-# Install script for directory: /home/orsted-793/AGV_EEPIS/src/ldlidar_ros2/sdk
+# Install script for directory: /home/orsted/AGV_EEPIS/src/ldlidar_ros2/sdk
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/orsted-793/AGV_EEPIS/install/ldlidar_ros2")
+  set(CMAKE_INSTALL_PREFIX "/home/orsted/AGV_EEPIS/install/ldlidar_ros2")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 

@@ -4,21 +4,22 @@ import can
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
+from std_msgs.msg import Float32MultiArray
 
 class CanBusTX(Node):
     def __init__(self, bus):
         super().__init__('can_tx')
         self.bus = bus
         self.cmd_sub = self.create_subscription(
-            Twist,
-            '/cmd_vel',
+            Float32MultiArray,
+            '/ll/cmd_wheel',
             self.send_cmd_msg,
             10
         )
 
-    def send_cmd_msg(self, msg: Twist):
-        linear = msg.linear.x
-        angular =  msg.angular.z
+    def send_cmd_msg(self, msg: Float32MultiArray):
+        linear = msg.data[0]
+        angular =  msg.data[1]
 
         data = struct.pack(
             '<ff',
