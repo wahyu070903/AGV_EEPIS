@@ -1,14 +1,20 @@
 <?xml version="1.0"?>
 <robot name="model" xmlns:xacro="http://www.ros.org/wiki/xacro">
-
+  
   <gazebo reference="left_lidar_link">
-    <sensor name="left_lidar" type="gpu_lidar">
+    <sensor name="left_laser" type="gpu_lidar">
       <pose>0 0 0 0 0 0</pose>
 
       <always_on>true</always_on>
       <visualize>true</visualize>
       <update_rate>10</update_rate>
       <topic>/left_scan</topic>
+
+      <!-- NOTE: 
+      aku perlu tag ini untuk set identitas frame pada sensor
+      kalau dihilangkan error pada kode scan merger -->
+      
+      <gz_frame_id>left_lidar_link</gz_frame_id>
 
       <lidar>
         <scan>
@@ -30,13 +36,14 @@
   </gazebo>
 
   <gazebo reference="right_lidar_link">
-    <sensor name="right_lidar" type="gpu_lidar">
+    <sensor name="right_laser" type="gpu_lidar">
       <pose>0 0 0 0 0 0</pose>
 
       <always_on>true</always_on>
       <visualize>true</visualize>
       <update_rate>10</update_rate>
       <topic>/right_scan</topic>
+      <gz_frame_id>right_lidar_link</gz_frame_id>
 
       <lidar>
         <scan>

@@ -4,18 +4,42 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution, PythonExpression, EqualsSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 from launch.conditions import IfCondition
 
 
 def generate_launch_description():
-    headless_sim = LaunchConfiguration('headless', default='false')
-    use_display = LaunchConfiguration('use_display', default='false')
+    headless_sim = LaunchConfiguration('headless')
+    use_display = LaunchConfiguration('use_display')
+    mode = LaunchConfiguration('mode')
+    headless_declare = DeclareLaunchArgument(name='headless', default_value='false', description='Whether to execute gzclient')
+    use_display_declare = DeclareLaunchArgument(name='use_display',default_value='false',description='Whether to execute rviz')
+    mode_declare = DeclareLaunchArgument(name='mode',default_value='nav',description="robot running mode")
 
     share_dir = get_package_share_directory('bringup')
     rviz_config_file = os.path.join(share_dir, 'rviz', 'simulation.rviz')
+
+    is_mapping = IfCondition(
+        PythonExpression([
+            "'", mode, "' in ['map', 'map-new']"
+        ])
+    )
+
+    is_navigating = IfCondition(
+        EqualsSubstitution(mode, 'nav')
+    )
+
+    is_manual_remote = IfCondition(
+        EqualsSubstitution(mode, 'remote')
+    )
+
+    is_slam_active = IfCondition(
+        PythonExpression([
+            "'", mode, "' in ['map', 'map-new', 'nav']"
+        ])
+    )
 
     robot_model = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -35,12 +59,23 @@ def generate_launch_description():
         )
     )
 
-    kinematic_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution(
-                [FindPackageShare('drive_controller'), 'launch', 'bringup.launch.py']
-            )
-        )
+    kinematics_node = Node(
+        package='drive_controller',
+        executable='agv_kinec_node',
+        output='screen',
+        parameters=[
+            {
+                'sim':True,
+                'direct' :True
+            }
+        ]
+    )
+    
+    scan_merger_node =  Node(
+        package='scan_merger',
+        executable='scan_merger',
+        output='screen',
+        condition=is_slam_active
     )
 
     display_node = Node(
@@ -54,19 +89,13 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        DeclareLaunchArgument(
-            name='headless',
-            default_value='false',
-            description='Whether to execute gzclient'
-        ),
-        DeclareLaunchArgument(
-            name='use_display',
-            default_value='false',
-            description='Whether to execute rviz'
-        ),
+        headless_declare,
+        use_display_declare,
+        mode_declare,
         
         robot_model,
         display_node,
         remote_launch,
-        kinematic_launch,
+        kinematics_node,
+        scan_merger_node
     ])

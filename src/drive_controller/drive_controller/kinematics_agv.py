@@ -6,8 +6,9 @@ from rclpy.node import Node
 
 from geometry_msgs.msg import Twist, TransformStamped, Quaternion
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Float32MultiArray
+from std_msgs.msg import Float32MultiArray, Float64
 from tf2_ros import TransformBroadcaster
+from sensor_msgs.msg import JointState
 
 
 def yaw_to_quaternion(yaw: float) -> Quaternion:
@@ -44,6 +45,15 @@ class KinematicsAGV(Node):
         self.declare_parameter('control_rate', 50.0)
         self.declare_parameter('cmd_timeout', 0.5)
         self.declare_parameter('direct', False)
+        self.declare_parameter('sim', False)
+
+        self.declare_parameter('left_wheel_joint', 'lf_wheel_joint')
+        self.declare_parameter('right_wheel_joint', 'rf_wheel_joint')
+        self.declare_parameter('steering_joint', 'steering_joint')
+        self.declare_parameter('left_wheel_sign', 1.0)
+        self.declare_parameter('right_wheel_sign', 1.0)
+        self.declare_parameter('steering_sign', 1.0)
+
 
         self.L = self.get_parameter('wheelbase').value
         self.wheel_radius = self.get_parameter('wheel_radius').value
@@ -52,9 +62,20 @@ class KinematicsAGV(Node):
         self.publish_tf = self.get_parameter('publish_tf').value
         self.odom_frame_id = self.get_parameter('odom_frame_id').value
         self.base_frame_id = self.get_parameter('base_frame_id').value
+
         self.cmd_timeout = self.get_parameter('cmd_timeout').value
         control_rate = self.get_parameter('control_rate').value
         self.direct_mode = self.get_parameter('direct').value
+        self.is_sim = self.get_parameter('sim').value
+
+        self.left_wheel_joint = self.get_parameter('left_wheel_joint').value
+        self.right_wheel_joint = self.get_parameter('right_wheel_joint').value
+        self.steering_joint = self.get_parameter('steering_joint').value
+
+        self.left_wheel_sign = self.get_parameter('left_wheel_sign').value
+        self.right_wheel_sign = self.get_parameter('right_wheel_sign').value
+        self.steering_sign = self.get_parameter('steering_sign').value
+        
 
         self.x = 0.0
         self.y = 0.0
@@ -67,12 +88,20 @@ class KinematicsAGV(Node):
 
         self.last_FK_time = None
 
-        self.feedback_sub = self.create_subscription(
-            Float32MultiArray,
-            self.get_parameter('feedback_topic').value,
-            self.forward_kinematics,
-            10
-        )
+        if self.is_sim:
+            self.feedback_sub = self.create_subscription(
+                JointState,
+                '/joint_states',
+                self.sim_joint_state_callback,
+                10
+            )
+        else:
+            self.feedback_sub = self.create_subscription(
+                Float32MultiArray,
+                self.get_parameter('feedback_topic').value,
+                self.forward_kinematics,
+                10
+            )
 
         self.cmd_vel_sub = self.create_subscription(
             Twist,
@@ -81,17 +110,30 @@ class KinematicsAGV(Node):
             10
         )
 
+        if self.is_sim:
+            self.wheel_pub = self.create_publisher(
+                Float64,
+                '/robot_model/wheel_cmd_vel',
+                10
+            )
+            self.steer_pub = self.create_publisher(
+                Float64,
+                '/robot_model/steer_cmd_pos',
+                10
+            )
+
+        else:
+            self.cmd_wheel_pub = self.create_publisher(
+                Float32MultiArray,
+                self.get_parameter('cmd_wheel_topic').value,
+                10
+            )
+
         self.odom_pub = self.create_publisher(
             Odometry,
             self.get_parameter('odom_topic').value,
             10
-        )
-
-        self.cmd_wheel_pub = self.create_publisher(
-            Float32MultiArray,
-            self.get_parameter('cmd_wheel_topic').value,
-            10
-        )
+        )            
 
         self.control_timer = self.create_timer(
             1.0 / control_rate,
@@ -108,7 +150,41 @@ class KinematicsAGV(Node):
         """Kecepatan linear [m/s] -> RPM roda."""
         return v * 60.0 / (2.0 * math.pi * self.wheel_radius)
 
-    def forward_kinematics(self, msg: Float32MultiArray):
+    def sim_joint_state_callback(self, msg: JointState):
+
+        try:
+            li = msg.name.index(self.left_wheel_joint)
+            ri = msg.name.index(self.right_wheel_joint)
+            si = msg.name.index(self.steering_joint)
+        except ValueError:
+            return
+
+        if (
+            len(msg.velocity) <= max(li, ri)
+            or len(msg.position) <= si
+        ):
+            return
+
+        left_rad_s = msg.velocity[li] * self.left_wheel_sign
+        right_rad_s = msg.velocity[ri] * self.right_wheel_sign
+
+        wheel_rad_s = (left_rad_s + right_rad_s) / 2.0
+
+        rpm = wheel_rad_s * 60.0 / (2.0 * math.pi)
+
+        steering = msg.position[si] * self.steering_sign
+
+        feedback = Float32MultiArray()
+        feedback.data = [float(rpm), float(steering)]
+
+        stamp_sec = (
+            msg.header.stamp.sec
+            + msg.header.stamp.nanosec * 1e-9
+        )
+
+        self.forward_kinematics(feedback, stamp_sec)
+
+    def forward_kinematics(self, msg: Float32MultiArray, timestamp=None):
         """
         Input  : msg.data = [wheel speed (RPM), steering angle (rad)]
         Output : kecepatan linear v [m/s], kecepatan angular omega [rad/s],
@@ -123,7 +199,7 @@ class KinematicsAGV(Node):
         v = self.rpm_to_mps(rpm)                       # m/s
         omega = (v / self.L) * math.tan(delta)         # rad/s
 
-        now = time.monotonic()
+        now = time.monotonic() if timestamp is None else timestamp
         if self.last_FK_time is None:
             self.last_FK_time = now
             return
@@ -215,10 +291,22 @@ class KinematicsAGV(Node):
 
         wheel_rpm, steering = self.inverse_kinematics(v, omega)
 
-        out = Float32MultiArray()
-        out.data = [float(wheel_rpm), float(steering)]   # [RPM, rad]
-        self.cmd_wheel_pub.publish(out)
+        if self.is_sim:
+            wheel_data = Float64()
+            steer_data = Float64()
 
+            # NOTE: [exception] return rad/s not RPM only in simulation because JointController accept rad/s
+            #       steer data remain uncahanged 
+            wheel_data.data = float(wheel_rpm * 2.0 * math.pi / 60.0)
+            steer_data.data = float(steering)
+
+            self.wheel_pub.publish(wheel_data)
+            self.steer_pub.publish(steer_data)
+
+        else:
+            out = Float32MultiArray()
+            out.data = [float(wheel_rpm), float(steering)]   # [RPM, rad]
+            self.cmd_wheel_pub.publish(out)            
 
 def main(args=None):
     rclpy.init(args=args)

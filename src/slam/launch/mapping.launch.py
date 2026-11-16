@@ -109,9 +109,13 @@ def generate_launch_description():
                 mapping_param,
                 {
                     'database_path': database_path,
+                    'subscribe_scan': True,
+                    'subscribe_scan_cloud': False,
                 }
             ],
-
+            remappings=[
+                ('scan', '/scan_merged'),
+            ],
             arguments=rtabmap_args,
         )
 

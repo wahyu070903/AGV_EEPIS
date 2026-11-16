@@ -339,6 +339,4 @@
   <parent link="base_link"/>
   <child link="depthcam_link"/>
 </joint>
-
-
 </robot>

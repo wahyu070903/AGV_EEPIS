@@ -125,6 +125,23 @@ def generate_launch_description():
         condition=is_camera_active
     )
 
+    camera_tf_link = Node(
+        package="tf2_ros",
+        executable="static_transform_publisher",
+        name="base_to_camera_tf",
+        arguments=[
+            "--x", "0.0",
+            "--y", "0.0",
+            "--z", "0.0",
+            "--roll", "0.0",
+            "--pitch", "0.0",
+            "--yaw", "0.0",
+            "--frame-id", 'depthcam_link',
+            "--child-frame-id", 'ascamera_hp60c_camera_link_0',
+        ],
+        condition=is_camera_active
+    )
+
     lidar_node = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
@@ -185,23 +202,6 @@ def generate_launch_description():
         arguments=['-d', rviz_config_file],
         parameters=[{'use_sim_time': False}],
         condition=is_navigating
-    )
-
-    camera_tf_link = Node(
-        package="tf2_ros",
-        executable="static_transform_publisher",
-        name="base_to_camera_tf",
-        arguments=[
-            "--x", "0.0",
-            "--y", "0.0",
-            "--z", "0.0",
-            "--roll", "1.57",
-            "--pitch", "3.14",
-            "--yaw", "1.57",
-            "--frame-id", 'depthcam_link',
-            "--child-frame-id", 'ascamera_hp60c_camera_link_0',
-        ],
-        condition=is_camera_active
     )
 
     return LaunchDescription([

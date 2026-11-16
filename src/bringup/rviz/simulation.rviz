@@ -6,9 +6,8 @@ Panels:
       Expanded:
         - /Global Options1
         - /TF1/Frames1
-        - /RobotModel1
-        - /Map1
-        - /PointCloud21
+        - /LaserScan1
+        - /LaserScan1/Topic1
       Splitter Ratio: 0.5
     Tree Height: 478
   - Class: rviz_common/Selection
@@ -54,35 +53,39 @@ Visualization Manager:
       Frame Timeout: 15
       Frames:
         All Enabled: true
+        ascamera_hp60c_camera_link_0:
+          Value: true
         base_footprint:
           Value: true
         base_link:
           Value: true
-        base_scan:
+        depthcam_link:
           Value: true
-        camera_depth_frame:
+        fork_1:
           Value: true
-        camera_depth_optical_frame:
+        left_laser:
           Value: true
-        camera_link:
+        left_lidar_link:
           Value: true
-        camera_rgb_frame:
+        lf_wheel_1:
           Value: true
-        camera_rgb_optical_frame:
+        lr_wheel_1:
           Value: true
-        caster_back_left_link:
-          Value: true
-        caster_back_right_link:
-          Value: true
-        imu_link:
-          Value: true
-        map:
+        merge_lidar_link:
           Value: true
         odom:
           Value: true
-        wheel_left_link:
+        rf_wheel_1:
           Value: true
-        wheel_right_link:
+        right_laser:
+          Value: true
+        right_lidar_link:
+          Value: true
+        rr_wheel_1:
+          Value: true
+        stacker_1:
+          Value: true
+        steering_1:
           Value: true
       Marker Scale: 0.699999988079071
       Name: TF
@@ -90,28 +93,31 @@ Visualization Manager:
       Show Axes: true
       Show Names: false
       Tree:
-        map:
-          odom:
-            base_footprint:
-              base_link:
-                base_scan:
+        odom:
+          base_footprint:
+            base_link:
+              depthcam_link:
+                ascamera_hp60c_camera_link_0:
                   {}
-                camera_link:
-                  camera_depth_frame:
-                    camera_depth_optical_frame:
-                      {}
-                  camera_rgb_frame:
-                    camera_rgb_optical_frame:
-                      {}
-                caster_back_left_link:
+              left_lidar_link:
+                left_laser:
                   {}
-                caster_back_right_link:
+              merge_lidar_link:
+                {}
+              right_lidar_link:
+                right_laser:
                   {}
-                imu_link:
+              stacker_1:
+                fork_1:
                   {}
-                wheel_left_link:
+                lf_wheel_1:
                   {}
-                wheel_right_link:
+                rf_wheel_1:
+                  {}
+              steering_1:
+                lr_wheel_1:
+                  {}
+                rr_wheel_1:
                   {}
       Update Interval: 0
       Value: true
@@ -181,52 +187,57 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        base_scan:
+        depthcam_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        camera_depth_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_depth_optical_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_link:
+        fork_1:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        camera_rgb_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_rgb_optical_frame:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        caster_back_left_link:
+        left_lidar_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        caster_back_right_link:
+        lf_wheel_1:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        imu_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        wheel_left_link:
+        lr_wheel_1:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        wheel_right_link:
+        merge_lidar_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rf_wheel_1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        right_lidar_link:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        rr_wheel_1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        stacker_1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        steering_1:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -295,10 +306,44 @@ Visualization Manager:
       Use Fixed Frame: true
       Use rainbow: true
       Value: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/LaserScan
+      Color: 255; 255; 255
+      Color Transformer: ""
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: LaserScan
+      Position Transformer: ""
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.009999999776482582
+      Style: Flat Squares
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /scan_merged
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: map
+    Fixed Frame: odom
     Frame Rate: 30
   Name: root
   Tools:
@@ -339,7 +384,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 5.554995536804199
+      Distance: 12.280325889587402
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -354,10 +399,10 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.0103976726531982
+      Pitch: 0.6953980922698975
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
-      Yaw: 2.9053761959075928
+      Yaw: 2.070368528366089
     Saved:
       - Class: rviz_default_plugins/Orbit
         Distance: 5
