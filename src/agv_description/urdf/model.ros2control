@@ -2,8 +2,8 @@
 <robot name="model" xmlns:xacro="http://www.ros.org/wiki/xacro" >
     <gazebo>
         <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
-            <joint_name>lf_wheel_joint</joint_name>
-            <joint_name>rf_wheel_joint</joint_name>
+            <joint_name>lr_wheel_joint</joint_name>
+            <joint_name>rr_wheel_joint</joint_name>
             <topic>/robot_model/wheel_cmd_vel</topic>
         </plugin>
     </gazebo>
@@ -11,7 +11,8 @@
         <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
             <joint_name>steering_joint</joint_name>
             <topic>/robot_model/steer_cmd_pos</topic>
-            <p_gain>1000</p_gain>
+            <use_velocity_commands>true</use_velocity_commands>
+            <cmd_max>0.2</cmd_max>
         </plugin>
     </gazebo>
 
@@ -19,6 +20,8 @@
         <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
             <topic>joint_states</topic>
 
+            <joint_name>lr_wheel_joint</joint_name>
+            <joint_name>rr_wheel_joint</joint_name>
             <joint_name>steering_joint</joint_name>
             <joint_name>rf_wheel_joint</joint_name>
             <joint_name>lf_wheel_joint</joint_name>

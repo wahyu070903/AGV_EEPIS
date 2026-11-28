@@ -65,8 +65,9 @@ def generate_launch_description():
         output='screen',
         parameters=[
             {
-                'sim':True,
-                'direct' :True
+                'sim': True,
+                'use_sim_time': True,
+                'direct': True
             }
         ]
     )
@@ -88,6 +89,21 @@ def generate_launch_description():
         condition=IfCondition(use_display)
     )
 
+    slam_mapping_node = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare('slam'), 'launch', 'mapping.launch.py']
+            )
+        ),
+        launch_arguments={
+            'mode': mode,
+            'rgb_topic': '/camera/image',
+            'depth_topic': '/depth_camera/image',
+            'rgb_info': '/camera/camera_info'
+        }.items(),
+        condition=is_mapping
+    )
+
     return LaunchDescription([
         headless_declare,
         use_display_declare,
@@ -97,5 +113,6 @@ def generate_launch_description():
         display_node,
         remote_launch,
         kinematics_node,
-        scan_merger_node
+        scan_merger_node,
+        slam_mapping_node,
     ])

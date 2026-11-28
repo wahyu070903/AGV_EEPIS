@@ -271,14 +271,14 @@
   <parent link="base_link"/>
   <child link="steering_1"/>
   <axis xyz="0.0 0.0 1.0"/>
-  <limit upper="0.453786" lower="-0.453786" effort="100" velocity="100"/>
+  <limit upper="0.453786" lower="-0.453786" effort="2000" velocity="0.2"/>
 </joint>
 
 <joint name="rr_wheel_joint" type="continuous">
   <origin xyz="0.0 -0.335 -0.27" rpy="0 0 0"/>
   <parent link="steering_1"/>
   <child link="rr_wheel_1"/>
-  <axis xyz="0.0 -1.0 0.0"/>
+  <axis xyz="0.0 1.0 0.0"/>
 </joint>
 
 <joint name="lr_wheel_joint" type="continuous">
@@ -335,8 +335,17 @@
 </joint>
 
 <joint name="depthcam_joint" type="fixed">
-  <origin xyz="-0.35 0.0 0.45" rpy="0 0 0"/>
+  <origin xyz="-0.35 0.0 0.45" rpy="0 0 3.14159"/>
   <parent link="base_link"/>
   <child link="depthcam_link"/>
 </joint>
+
+<link name="depthcam_optical_link"/>
+
+<joint name="depthcam_optical_joint" type="fixed">
+  <parent link="depthcam_link"/>
+  <child link="depthcam_optical_link"/>
+  <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796"/>
+</joint>
+
 </robot>

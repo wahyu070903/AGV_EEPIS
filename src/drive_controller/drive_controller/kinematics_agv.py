@@ -177,12 +177,7 @@ class KinematicsAGV(Node):
         feedback = Float32MultiArray()
         feedback.data = [float(rpm), float(steering)]
 
-        stamp_sec = (
-            msg.header.stamp.sec
-            + msg.header.stamp.nanosec * 1e-9
-        )
-
-        self.forward_kinematics(feedback, stamp_sec)
+        self.forward_kinematics(feedback, msg.header.stamp)
 
     def forward_kinematics(self, msg: Float32MultiArray, timestamp=None):
         """
@@ -196,29 +191,44 @@ class KinematicsAGV(Node):
         rpm = msg.data[0]
         delta = clamp(msg.data[1], -self.delta_max, self.delta_max)
 
-        v = self.rpm_to_mps(rpm)                       # m/s
-        omega = (v / self.L) * math.tan(delta)         # rad/s
+        v = self.rpm_to_mps(rpm)
+        omega = (v / self.L) * math.tan(delta)
 
-        now = time.monotonic() if timestamp is None else timestamp
+        if timestamp is None:
+            now = time.monotonic()
+            stamp = self.get_clock().now().to_msg()
+        else:
+            now = (
+                timestamp.sec
+                + timestamp.nanosec * 1e-9
+            )
+            stamp = timestamp
+
         if self.last_FK_time is None:
             self.last_FK_time = now
             return
+
         dt = now - self.last_FK_time
         self.last_FK_time = now
+
         if dt <= 0.0 or dt > self.MAX_DT:
             return
 
-        # Integrasi pose (titik tengah heading agar lebih akurat)
         theta_mid = self.theta + 0.5 * omega * dt
+
         self.x += v * math.cos(theta_mid) * dt
         self.y += v * math.sin(theta_mid) * dt
         self.theta += omega * dt
-        self.theta = (self.theta + math.pi) % (2.0 * math.pi) - math.pi
 
-        stamp = self.get_clock().now().to_msg()
+        self.theta = (
+            (self.theta + math.pi) % (2.0 * math.pi)
+        ) - math.pi
+
         self.publish_odom(stamp, v, omega)
+
         if self.tf_broadcaster is not None:
             self.publish_transform(stamp)
+
 
     def publish_odom(self, stamp, v: float, omega: float):
         odom_msg = Odometry()
