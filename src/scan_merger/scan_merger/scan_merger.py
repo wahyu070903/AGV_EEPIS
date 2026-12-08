@@ -98,13 +98,13 @@ class ScanMerger(Node):
     #                 throttle_duration_sec=2.0)
     #             return None
 
-    
     def _lookup(self, scan):
         try:
             return self.tf_buffer.lookup_transform(
                 self.target_frame,
                 scan.header.frame_id,
-                Time()
+                Time.from_msg(scan.header.stamp),
+                timeout=Duration(seconds=0.05)
             )
 
         except TransformException as e:
@@ -113,6 +113,21 @@ class ScanMerger(Node):
                 throttle_duration_sec=2.0
             )
             return None
+
+    # def _lookup(self, scan):
+    #     try:
+    #         return self.tf_buffer.lookup_transform(
+    #             self.target_frame,
+    #             scan.header.frame_id,
+    #             Time()
+    #         )
+
+    #     except TransformException as e:
+    #         self.get_logger().warn(
+    #             f'TF {scan.header.frame_id}->{self.target_frame} failed: {e}',
+    #             throttle_duration_sec=2.0
+    #         )
+    #         return None
 
 
     def _to_target_polar(self, scan):

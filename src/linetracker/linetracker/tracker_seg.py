@@ -16,7 +16,7 @@ class Tracker_Seg(Node):
         super().__init__('tracker_seg')
 
         # Parameters
-        self.declare_parameter('model_path', '/home/orsted-793/AGV_EEPIS/src/linetracker/dataset/best_v3.pt')
+        self.declare_parameter('model_path', '/home/orsted/AGV_EEPIS/src/linetracker/dataset/best_v3.pt')
         # TODO: camera id need to fix even after restart 
         self.declare_parameter('camera_id', 2)
         self.declare_parameter('imgsz', 640)

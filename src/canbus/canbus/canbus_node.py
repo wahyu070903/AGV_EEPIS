@@ -1,6 +1,6 @@
 import rclpy
 from rclpy.node import Node
-from rclpy.executors import MultiThreadedExecutor
+from rclpy.executors import SingleThreadedExecutor
 import can
 
 from .canbus_rx import CanBusRX
@@ -11,14 +11,18 @@ class CanBridge(Node):
     def __init__(self):
         super().__init__('can_bridge')
 
-        self.bus = can.Bus(
+        self.rx_bus = can.Bus(
             interface="socketcan",
             channel="canable",
-            bitrate=500000
         )
 
-        self.canbus_rx = CanBusRX(self.bus)
-        self.canbus_tx = CanBusTX(self.bus)
+        self.tx_bus = can.Bus(
+            interface="socketcan",
+            channel="canable",
+        )
+
+        self.canbus_rx = CanBusRX(self.rx_bus)
+        self.canbus_tx = CanBusTX(self.tx_bus)
 
         self.timer = self.create_timer(
             0.02,
@@ -34,7 +38,7 @@ def main(args=None):
 
     bridge = CanBridge()
 
-    executor = MultiThreadedExecutor()
+    executor = SingleThreadedExecutor()
     executor.add_node(bridge)
     executor.add_node(bridge.canbus_rx)
     executor.add_node(bridge.canbus_tx)
@@ -46,14 +50,14 @@ def main(args=None):
         pass
 
     finally:
-        bridge.bus.shutdown()
+        bridge.rx_bus.shutdown()
+        bridge.tx_bus.shutdown()
 
         bridge.canbus_rx.destroy_node()
         bridge.canbus_tx.destroy_node()
         bridge.destroy_node()
 
         rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()

@@ -67,7 +67,8 @@ def generate_launch_description():
             {
                 'sim': True,
                 'use_sim_time': True,
-                'direct': True
+                'direct': True,
+                'steering_sign': -1.0
             }
         ]
     )
@@ -76,7 +77,12 @@ def generate_launch_description():
         package='scan_merger',
         executable='scan_merger',
         output='screen',
-        condition=is_slam_active
+        condition=is_slam_active,
+        parameters=[
+            {
+                'use_sim_time': True
+            }
+        ]
     )
 
     display_node = Node(
@@ -99,7 +105,8 @@ def generate_launch_description():
             'mode': mode,
             'rgb_topic': '/camera/image',
             'depth_topic': '/depth_camera/image',
-            'rgb_info': '/camera/camera_info'
+            'rgb_info': '/camera/camera_info',
+            'use_sim_time': 'true'
         }.items(),
         condition=is_mapping
     )

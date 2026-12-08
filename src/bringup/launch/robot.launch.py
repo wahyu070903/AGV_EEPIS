@@ -28,7 +28,7 @@ def generate_launch_description():
 
     model_declare = DeclareLaunchArgument(
         name='model',
-        default_value='ddmr',
+        default_value='agv',
         description='robot model ddmr/agv'
     )
 

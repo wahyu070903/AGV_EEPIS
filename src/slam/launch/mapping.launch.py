@@ -17,6 +17,7 @@ def generate_launch_description():
     rgb_topic = LaunchConfiguration('rgb_topic')
     rgb_info = LaunchConfiguration('rgb_info')
     depth_topic = LaunchConfiguration('depth_topic')
+    use_sim_time = LaunchConfiguration('use_sim_time')
 
     declare_mode = DeclareLaunchArgument(
         'mode',
@@ -43,6 +44,12 @@ def generate_launch_description():
     declare_depth_topic = DeclareLaunchArgument(
         'depth_topic',
         default_value='/ascamera_hp60c/camera_publisher/depth0/image_raw'
+    )
+
+    declare_use_sim_time = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='false',
+        description='Use simulation clock'
     )
 
     camera_remappings = [
@@ -74,6 +81,7 @@ def generate_launch_description():
         parameters=[{
             'approx_sync': True,
             'approx_sync_max_interval': 0.05,
+            'use_sim_time': use_sim_time,
         }],
 
         remappings=camera_remappings,
@@ -109,13 +117,14 @@ def generate_launch_description():
                 mapping_param,
                 {
                     'database_path': database_path,
-                    # 'subscribe_scan': True,
-                    # 'subscribe_scan_cloud': False,
+                    'subscribe_scan': True,
+                    'subscribe_scan_cloud': False,
+                    'use_sim_time': use_sim_time,
                 }
             ],
-            # remappings=[
-            #     ('scan', '/scan_merged'),
-            # ],
+            remappings=[
+                ('scan', '/scan_merged'),
+            ],
             arguments=rtabmap_args,
         )
 
@@ -134,7 +143,7 @@ def generate_launch_description():
             'subscribe_rgbd': True,
             'subscribe_odom_info': False,
 
-            'use_sim_time': False,
+            'use_sim_time': use_sim_time,
         }],
 
         arguments=[
@@ -149,6 +158,7 @@ def generate_launch_description():
         declare_rgb_topic,
         declare_rgb_info,
         declare_depth_topic,
+        declare_use_sim_time,
 
         rgbd_sync,
         OpaqueFunction(function=create_rtabmap),

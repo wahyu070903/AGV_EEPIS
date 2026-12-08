@@ -31,7 +31,7 @@ class KinematicsAGV(Node):
         super().__init__('kinematics_agv')
 
         self.declare_parameter('wheelbase', 1.965)
-        self.declare_parameter('wheel_radius', 0.235)
+        self.declare_parameter('wheel_radius', 0.235)   # Ok
         self.declare_parameter('max_steering_angle', 0.785398163)
         self.declare_parameter('max_velocity', 2.2)
         self.declare_parameter('odom_frame_id', 'odom')
@@ -47,8 +47,8 @@ class KinematicsAGV(Node):
         self.declare_parameter('direct', False)
         self.declare_parameter('sim', False)
 
-        self.declare_parameter('left_wheel_joint', 'lf_wheel_joint')
-        self.declare_parameter('right_wheel_joint', 'rf_wheel_joint')
+        self.declare_parameter('left_wheel_joint', 'lr_wheel_joint')
+        self.declare_parameter('right_wheel_joint', 'rr_wheel_joint')
         self.declare_parameter('steering_joint', 'steering_joint')
         self.declare_parameter('left_wheel_sign', 1.0)
         self.declare_parameter('right_wheel_sign', 1.0)
@@ -228,6 +228,13 @@ class KinematicsAGV(Node):
 
         if self.tf_broadcaster is not None:
             self.publish_transform(stamp)
+        
+        # NOTE: For steering and drive sign debugging only
+        # self.get_logger().info(
+        #     f"RPM: {rpm:.2f} | "
+        #     f"Steering: {math.degrees(delta):.2f} deg | "
+        #     f"Omega: {omega:.3f} rad/s"
+        # )
 
 
     def publish_odom(self, stamp, v: float, omega: float):
