@@ -97,7 +97,7 @@ def generate_launch_description():
         executable='agv_kinec_node',
         output='screen',
         parameters=[{
-            'direct': PythonExpression([
+            'direct_control': PythonExpression([
                 "'", mode, "' in ['map', 'map-new', 'remote']"
             ])
         }]
@@ -166,6 +166,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             'mode': mode,
+            'database_path': '/home/orsted/AGV_EEPIS/maps/real/robot_map.db',
         }.items(),
         condition=is_mapping
     )
@@ -178,6 +179,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             'use_sim_time': 'false',
+            'database_path': '/home/orsted/AGV_EEPIS/maps/real/robot_map.db',
         }.items(),
         condition=is_navigating
     )
@@ -190,6 +192,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             'use_sim_time': 'false',
+            'database_path': '/home/orsted/AGV_EEPIS/maps/real/robot_map.db',
         }.items(),
         condition=is_navigating
     )

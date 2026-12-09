@@ -27,7 +27,7 @@ def generate_launch_description():
 
     declare_database_path = DeclareLaunchArgument(
         'database_path',
-        default_value='/home/orsted/AGV_EEPIS/maps/robot_map.db',
+        default_value='/home/orsted/AGV_EEPIS/maps/real/robot_map.db',
         description='Path for RTAB-Map database'
     )
 

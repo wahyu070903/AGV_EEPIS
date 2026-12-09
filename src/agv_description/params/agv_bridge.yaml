@@ -58,8 +58,14 @@
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS
 
-- ros_topic_name: "/robot_model/wheel_cmd_vel"
-  gz_topic_name: "/robot_model/wheel_cmd_vel"
+- ros_topic_name: "/robot_model/r_wheel_cmd_vel"
+  gz_topic_name: "/robot_model/r_wheel_cmd_vel"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/robot_model/l_wheel_cmd_vel"
+  gz_topic_name: "/robot_model/l_wheel_cmd_vel"
   ros_type_name: "std_msgs/msg/Float64"
   gz_type_name: "gz.msgs.Double"
   direction: ROS_TO_GZ
@@ -69,13 +75,7 @@
   ros_type_name: "std_msgs/msg/Float64"
   gz_type_name: "gz.msgs.Double"
   direction: ROS_TO_GZ
-
-- ros_topic_name: "/world/default/pose/info"
-  gz_topic_name: "/world/default/pose/info"
-  ros_type_name: "geometry_msgs/msg/PoseArray"
-  gz_type_name: "gz.msgs.Pose_V"
-  direction: GZ_TO_ROS
-
+ 
 - ros_topic_name: "/camera/image"
   gz_topic_name: "/camera/image"
   ros_type_name: "sensor_msgs/msg/Image"

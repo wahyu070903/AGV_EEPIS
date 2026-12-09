@@ -67,7 +67,7 @@ def generate_launch_description():
             {
                 'sim': True,
                 'use_sim_time': True,
-                'direct': True,
+                'direct_control': True,
                 'steering_sign': -1.0
             }
         ]
@@ -106,7 +106,8 @@ def generate_launch_description():
             'rgb_topic': '/camera/image',
             'depth_topic': '/depth_camera/image',
             'rgb_info': '/camera/camera_info',
-            'use_sim_time': 'true'
+            'use_sim_time': 'true',
+            'database_path': '/home/orsted/AGV_EEPIS/maps/sim/robot_map.db',
         }.items(),
         condition=is_mapping
     )

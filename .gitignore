@@ -1,4 +1,15 @@
+# ROS2
 build/
 install/
 log/
+
+# Python
 .venv/
+
+# Mapping files
+maps/**/*.db
+maps/**/*.db-shm
+maps/**/*.db-wal
+maps/**/*.yaml
+maps/**/*.pgm
+maps/**/*.png

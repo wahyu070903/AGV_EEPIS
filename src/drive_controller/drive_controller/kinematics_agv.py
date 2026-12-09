@@ -9,7 +9,7 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Float32MultiArray, Float64
 from tf2_ros import TransformBroadcaster
 from sensor_msgs.msg import JointState
-
+from builtin_interfaces.msg import Time
 
 def yaw_to_quaternion(yaw: float) -> Quaternion:
     q = Quaternion()
@@ -17,10 +17,14 @@ def yaw_to_quaternion(yaw: float) -> Quaternion:
     q.w = math.cos(yaw / 2.0)
     return q
 
-
 def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(value, high))
 
+def yaw_from_quat(x, y, z, w):
+    return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+
+def wrap(a):
+    return math.atan2(math.sin(a), math.cos(a))
 
 class KinematicsAGV(Node):
 
@@ -32,6 +36,7 @@ class KinematicsAGV(Node):
 
         self.declare_parameter('wheelbase', 1.965)
         self.declare_parameter('wheel_radius', 0.235)   # Ok
+        self.declare_parameter('track_width', 0.795)    # Ok
         self.declare_parameter('max_steering_angle', 0.785398163)
         self.declare_parameter('max_velocity', 2.2)
         self.declare_parameter('odom_frame_id', 'odom')
@@ -41,11 +46,16 @@ class KinematicsAGV(Node):
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('cmd_wheel_topic', '/ll/cmd_wheel')
         self.declare_parameter('feedback_topic', '/ll/feedback')
+        self.declare_parameter('world_name', 'default')
+        self.declare_parameter('model_name', 'AGV_MODEL')
         self.declare_parameter('odom_topic', '/odom')
         self.declare_parameter('control_rate', 50.0)
         self.declare_parameter('cmd_timeout', 0.5)
-        self.declare_parameter('direct', False)
+        self.declare_parameter('direct_control', False)
         self.declare_parameter('sim', False)
+        
+        self.declare_parameter('direct_odom', True)
+        self.declare_parameter('zero_start', True)
 
         self.declare_parameter('left_wheel_joint', 'lr_wheel_joint')
         self.declare_parameter('right_wheel_joint', 'rr_wheel_joint')
@@ -57,15 +67,20 @@ class KinematicsAGV(Node):
 
         self.L = self.get_parameter('wheelbase').value
         self.wheel_radius = self.get_parameter('wheel_radius').value
+        self.track_width = self.get_parameter('track_width').value
         self.delta_max = self.get_parameter('max_steering_angle').value
         self.v_max = self.get_parameter('max_velocity').value
         self.publish_tf = self.get_parameter('publish_tf').value
         self.odom_frame_id = self.get_parameter('odom_frame_id').value
         self.base_frame_id = self.get_parameter('base_frame_id').value
+        self.world_name = self.get_parameter('world_name').value
+        self.model_name = self.get_parameter('model_name').value
 
         self.cmd_timeout = self.get_parameter('cmd_timeout').value
         control_rate = self.get_parameter('control_rate').value
-        self.direct_mode = self.get_parameter('direct').value
+        self.direct_control = self.get_parameter('direct_control').value
+        self.direct_odom = self.get_parameter('direct_odom').value
+        self.zero_start = self.get_parameter('zero_start').value
         self.is_sim = self.get_parameter('sim').value
 
         self.left_wheel_joint = self.get_parameter('left_wheel_joint').value
@@ -89,12 +104,27 @@ class KinematicsAGV(Node):
         self.last_FK_time = None
 
         if self.is_sim:
-            self.feedback_sub = self.create_subscription(
-                JointState,
-                '/joint_states',
-                self.sim_joint_state_callback,
-                10
-            )
+            if self.direct_odom:
+                # NOTE: Need to place import here so program not crash when real robot run 
+                from gz.transport13 import Node as GzNode
+                from gz.msgs10.pose_v_pb2 import Pose_V
+                topic = f'/world/{self.world_name}/dynamic_pose/info'
+                self.gz = GzNode()
+                self.origin = None  
+                self.prev = None 
+                if not self.gz.subscribe(Pose_V, topic, self.on_poses):
+                    raise RuntimeError(f'Failed subscribe to {topic}')
+                self.get_logger().info(f"Subscribe {topic}, find model '{self.model_name}'")
+
+
+            else:
+                self.feedback_sub = self.create_subscription(
+                    JointState,
+                    '/joint_states',
+                    self.sim_joint_state_callback,
+                    10
+                )
+
         else:
             self.feedback_sub = self.create_subscription(
                 Float32MultiArray,
@@ -111,9 +141,14 @@ class KinematicsAGV(Node):
         )
 
         if self.is_sim:
-            self.wheel_pub = self.create_publisher(
+            self.r_wheel_pub = self.create_publisher(
                 Float64,
-                '/robot_model/wheel_cmd_vel',
+                '/robot_model/r_wheel_cmd_vel',
+                10
+            )
+            self.l_wheel_pub = self.create_publisher(
+                Float64,
+                '/robot_model/l_wheel_cmd_vel',
                 10
             )
             self.steer_pub = self.create_publisher(
@@ -149,6 +184,84 @@ class KinematicsAGV(Node):
     def mps_to_rpm(self, v: float) -> float:
         """Kecepatan linear [m/s] -> RPM roda."""
         return v * 60.0 / (2.0 * math.pi * self.wheel_radius)
+
+    def on_poses(self, msg):
+        for p in msg.pose:
+            if p.name == self.model_name:
+                self.pose_handle(p, msg.header.stamp)
+                return
+        names = sorted({p.name for p in msg.pose})
+        if names:
+            self.get_logger().warn(
+                f"Model '{self.model_name}' not found. Available entities: {names}",
+                throttle_duration_sec=5.0)
+    
+    def pose_handle(self, p, stamp):
+        if stamp.sec or stamp.nsec:
+            ros_stamp = Time(sec=int(stamp.sec), nanosec=int(stamp.nsec))
+            t = stamp.sec + stamp.nsec * 1e-9
+        else:
+            now = self.get_clock().now()
+            ros_stamp = now.to_msg()
+            t = now.nanoseconds * 1e-9
+        
+        px, py, pz = p.position.x, p.position.y, p.position.z
+        q = p.orientation
+        yaw = yaw_from_quat(q.x, q.y, q.z, q.w)
+
+        if self.zero_start:
+            if self.origin is None:
+                self.origin = (px, py, pz, yaw)
+            ox, oy, oz, oyaw = self.origin
+            dx, dy = px - ox, py - oy
+            c, s = math.cos(oyaw), math.sin(oyaw)
+            x = c * dx + s * dy
+            y = -s * dx + c * dy
+            z = pz - oz
+            yaw = wrap(yaw - oyaw)
+            qx = qy = 0.0
+            qz, qw = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
+        else:
+            x, y, z = px, py, pz
+            qx, qy, qz, qw = q.x, q.y, q.z, q.w
+        
+        vx = vy = wz = 0.0
+        if self.prev is not None:
+            pt, ppx, ppy, pyaw = self.prev
+            dt = t - pt
+            if dt > 0.0:
+                vxw, vyw = (x - ppx) / dt, (y - ppy) / dt
+                c, s = math.cos(yaw), math.sin(yaw)
+                vx = c * vxw + s * vyw
+                vy = -s * vxw + c * vyw
+                wz = wrap(yaw - pyaw) / dt
+        self.prev = (t, x, y, yaw)
+ 
+        odom = Odometry()
+        odom.header.stamp = ros_stamp
+        odom.header.frame_id = self.odom_frame_id
+        odom.child_frame_id = self.base_frame_id
+        odom.pose.pose.position.x = x
+        odom.pose.pose.position.y = y
+        odom.pose.pose.position.z = z
+        odom.pose.pose.orientation.x = qx
+        odom.pose.pose.orientation.y = qy
+        odom.pose.pose.orientation.z = qz
+        odom.pose.pose.orientation.w = qw
+        odom.twist.twist.linear.x = vx
+        odom.twist.twist.linear.y = vy
+        odom.twist.twist.angular.z = wz
+        self.odom_pub.publish(odom)
+ 
+        if self.tf_broadcaster is not None:
+            tf = TransformStamped()
+            tf.header = odom.header
+            tf.child_frame_id = self.base_frame_id
+            tf.transform.translation.x = x
+            tf.transform.translation.y = y
+            tf.transform.translation.z = z
+            tf.transform.rotation = odom.pose.pose.orientation
+            self.tf_broadcaster.sendTransform(tf)
 
     def sim_joint_state_callback(self, msg: JointState):
 
@@ -277,7 +390,7 @@ class KinematicsAGV(Node):
         Output : wheel speed [RPM], steering angle [rad]
         """
 
-        if self.direct_mode:
+        if self.direct_control:
             wheel_rpm = v
             delta = omega
         else:
@@ -309,15 +422,35 @@ class KinematicsAGV(Node):
         wheel_rpm, steering = self.inverse_kinematics(v, omega)
 
         if self.is_sim:
-            wheel_data = Float64()
+            r_wheel_data = Float64()
+            l_wheel_data = Float64()
             steer_data = Float64()
 
             # NOTE: [exception] return rad/s not RPM only in simulation because JointController accept rad/s
-            #       steer data remain uncahanged 
-            wheel_data.data = float(wheel_rpm * 2.0 * math.pi / 60.0)
+            #       steer data remain uncahanged
+            #       simulation differental gearbox in simulation
+
+            v_center_ms = wheel_rpm * 2.0 * math.pi * self.wheel_radius / 60.0
+
+            if math.isclose(steering, 0.0, abs_tol=1e-6):
+                r_speed_ms = v_center_ms
+                l_speed_ms = v_center_ms
+            else:
+                center_radius = self.L / math.tan(steering)
+                yaw_rate = v_center_ms / center_radius
+
+                r_speed_ms = yaw_rate * (center_radius - self.track_width / 2.0)
+                l_speed_ms = yaw_rate * (center_radius + self.track_width / 2.0)
+
+            r_speed_rad_sec = r_speed_ms / self.wheel_radius
+            l_speed_rad_sec = l_speed_ms / self.wheel_radius
+
+            r_wheel_data.data = float(r_speed_rad_sec)
+            l_wheel_data.data = float(l_speed_rad_sec)
             steer_data.data = float(steering)
 
-            self.wheel_pub.publish(wheel_data)
+            self.r_wheel_pub.publish(r_wheel_data)
+            self.l_wheel_pub.publish(l_wheel_data)
             self.steer_pub.publish(steer_data)
 
         else:

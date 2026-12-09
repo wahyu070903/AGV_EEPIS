@@ -3,16 +3,23 @@
     <gazebo>
         <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
             <joint_name>lr_wheel_joint</joint_name>
-            <joint_name>rr_wheel_joint</joint_name>
-            <topic>/robot_model/wheel_cmd_vel</topic>
+            <topic>/robot_model/l_wheel_cmd_vel</topic>
         </plugin>
     </gazebo>
+
+    <gazebo>
+        <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+            <joint_name>rr_wheel_joint</joint_name>
+            <topic>/robot_model/r_wheel_cmd_vel</topic>
+        </plugin>
+    </gazebo>
+
     <gazebo>
         <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
             <joint_name>steering_joint</joint_name>
             <topic>/robot_model/steer_cmd_pos</topic>
             <use_velocity_commands>true</use_velocity_commands>
-            <cmd_max>0.2</cmd_max>
+            <cmd_max>0.8</cmd_max>
         </plugin>
     </gazebo>
 
