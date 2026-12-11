@@ -40,7 +40,7 @@ class KinematicsAGV(Node):
         self.declare_parameter('max_steering_angle', 0.785398163)
         self.declare_parameter('max_velocity', 2.2)
         self.declare_parameter('odom_frame_id', 'odom')
-        self.declare_parameter('base_frame_id', 'base_footprint')
+        self.declare_parameter('base_frame_id', 'axle_footprint')
         self.declare_parameter('publish_tf', True)
 
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
@@ -198,70 +198,102 @@ class KinematicsAGV(Node):
     
     def pose_handle(self, p, stamp):
         if stamp.sec or stamp.nsec:
-            ros_stamp = Time(sec=int(stamp.sec), nanosec=int(stamp.nsec))
+            ros_stamp = Time(
+                sec=int(stamp.sec),
+                nanosec=int(stamp.nsec)
+            )
             t = stamp.sec + stamp.nsec * 1e-9
         else:
             now = self.get_clock().now()
             ros_stamp = now.to_msg()
             t = now.nanoseconds * 1e-9
-        
-        px, py, pz = p.position.x, p.position.y, p.position.z
+
+        px = p.position.x
+        py = p.position.y
+
         q = p.orientation
         yaw = yaw_from_quat(q.x, q.y, q.z, q.w)
 
         if self.zero_start:
             if self.origin is None:
-                self.origin = (px, py, pz, yaw)
-            ox, oy, oz, oyaw = self.origin
-            dx, dy = px - ox, py - oy
-            c, s = math.cos(oyaw), math.sin(oyaw)
+                self.origin = (px, py, yaw)
+
+            ox, oy, oyaw = self.origin
+
+            dx = px - ox
+            dy = py - oy
+
+            c = math.cos(oyaw)
+            s = math.sin(oyaw)
+
             x = c * dx + s * dy
             y = -s * dx + c * dy
-            z = pz - oz
+
             yaw = wrap(yaw - oyaw)
-            qx = qy = 0.0
-            qz, qw = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
+
         else:
-            x, y, z = px, py, pz
-            qx, qy, qz, qw = q.x, q.y, q.z, q.w
-        
+            x = px
+            y = py
+
+        z = 0.0
+        qx = 0.0
+        qy = 0.0
+        qz = math.sin(yaw / 2.0)
+        qw = math.cos(yaw / 2.0)
+
         vx = vy = wz = 0.0
+
         if self.prev is not None:
             pt, ppx, ppy, pyaw = self.prev
             dt = t - pt
+
             if dt > 0.0:
-                vxw, vyw = (x - ppx) / dt, (y - ppy) / dt
-                c, s = math.cos(yaw), math.sin(yaw)
+                vxw = (x - ppx) / dt
+                vyw = (y - ppy) / dt
+
+                c = math.cos(yaw)
+                s = math.sin(yaw)
+
                 vx = c * vxw + s * vyw
                 vy = -s * vxw + c * vyw
+
                 wz = wrap(yaw - pyaw) / dt
+
         self.prev = (t, x, y, yaw)
- 
+
         odom = Odometry()
         odom.header.stamp = ros_stamp
         odom.header.frame_id = self.odom_frame_id
         odom.child_frame_id = self.base_frame_id
+
         odom.pose.pose.position.x = x
         odom.pose.pose.position.y = y
         odom.pose.pose.position.z = z
+
         odom.pose.pose.orientation.x = qx
         odom.pose.pose.orientation.y = qy
         odom.pose.pose.orientation.z = qz
         odom.pose.pose.orientation.w = qw
+
         odom.twist.twist.linear.x = vx
         odom.twist.twist.linear.y = vy
         odom.twist.twist.angular.z = wz
+
         self.odom_pub.publish(odom)
- 
+
         if self.tf_broadcaster is not None:
             tf = TransformStamped()
             tf.header = odom.header
             tf.child_frame_id = self.base_frame_id
+
             tf.transform.translation.x = x
             tf.transform.translation.y = y
             tf.transform.translation.z = z
+
             tf.transform.rotation = odom.pose.pose.orientation
+
             self.tf_broadcaster.sendTransform(tf)
+
 
     def sim_joint_state_callback(self, msg: JointState):
 
@@ -408,7 +440,7 @@ class KinematicsAGV(Node):
             self.last_steering = delta
             wheel_rpm = self.mps_to_rpm(v)
 
-        return wheel_rpm, delta
+        return wheel_rpm, -delta
 
     def control_loop(self):
         now = self.get_clock().now()

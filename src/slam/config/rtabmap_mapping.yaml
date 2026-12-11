@@ -1,7 +1,7 @@
 rtabmap:
   ros__parameters:
 
-    frame_id: base_link
+    frame_id: axle_footprint
     odom_frame_id: odom
     map_frame_id: map
 
@@ -13,6 +13,30 @@ rtabmap:
     wait_for_transform: 0.2
     publish_tf: true
 
+        # Occupancy Grid
     Grid/FromDepth: "true"
     Grid/3D: "false"
-    Grid/CellSize: "0.05"
+    Grid/Sensor: "2"
+
+    # Resolution
+    Grid/CellSize: "0.03"
+    Grid/PreVoxelFiltering: "false"
+
+    # Ground segmentation
+    Grid/NormalsSegmentation: "false"
+    Grid/MaxGroundHeight: "0.05"
+    Grid/MaxObstacleHeight: "1.50"
+
+    # Sensor range
+    Grid/RangeMin: "0.30"
+    Grid/RangeMax: "5.0"
+
+    # Depth camera
+    Grid/DepthDecimation: "2"
+
+    # Noise filtering
+    Grid/NoiseFilteringRadius: "0.0"
+    Grid/NoiseFilteringMinNeighbors: "5"
+
+    # Ray tracing
+    Grid/RayTracing: "true"

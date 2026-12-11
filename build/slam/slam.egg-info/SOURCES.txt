@@ -3,6 +3,7 @@ setup.cfg
 setup.py
 config/display.rviz
 config/nav_params.yaml
+config/nav_params_backup.yaml
 config/rtabmap_localization.yaml
 config/rtabmap_mapping.yaml
 launch/localization.launch.py

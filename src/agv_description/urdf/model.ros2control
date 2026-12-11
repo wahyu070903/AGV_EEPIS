@@ -19,7 +19,7 @@
             <joint_name>steering_joint</joint_name>
             <topic>/robot_model/steer_cmd_pos</topic>
             <use_velocity_commands>true</use_velocity_commands>
-            <cmd_max>0.8</cmd_max>
+            <cmd_max>1.4</cmd_max>
         </plugin>
     </gazebo>
 

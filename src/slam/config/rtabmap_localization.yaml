@@ -1,6 +1,6 @@
 rtabmap:
   ros__parameters:
-    frame_id: base_link
+    frame_id: axle_footprint
     odom_frame_id: odom
     map_frame_id: map
 
@@ -14,5 +14,3 @@ rtabmap:
     Mem/InitWMWithAllNodes: "true"
 
     Grid/FromDepth: "true"
-
-    use_sim_time: false

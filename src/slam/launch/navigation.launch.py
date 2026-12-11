@@ -13,6 +13,7 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration('use_sim_time')
     rgb_info = LaunchConfiguration('rgb_info')
     depth_topic = LaunchConfiguration('depth_topic')
+    map2d_yaml = LaunchConfiguration('map2d_yaml')
 
     declare_use_sim_time = DeclareLaunchArgument(
         'use_sim_time',
@@ -28,6 +29,12 @@ def generate_launch_description():
     declare_depth_topic = DeclareLaunchArgument(
         'depth_topic',
         default_value='/ascamera_hp60c/camera_publisher/depth0/image_raw',
+    )
+
+    declare_map2d_yaml = DeclareLaunchArgument(
+        'map2d_yaml',
+        default_value='/home/orsted/AGV_EEPIS/maps/real/robot_map.yaml',
+        description='Static map YAML for Nav2'
     )
 
     nav2_params = os.path.join(
@@ -143,7 +150,8 @@ def generate_launch_description():
         parameters=[
             nav2_params,
             {
-                'use_sim_time': use_sim_time
+                'use_sim_time': use_sim_time,
+                'yaml_filename': map2d_yaml,
             }
         ]
     )
@@ -162,6 +170,7 @@ def generate_launch_description():
                 'autostart': True,
 
                 'node_names': [
+                    'map_server',
                     'controller_server',
                     'planner_server',
                     'behavior_server',
@@ -176,9 +185,11 @@ def generate_launch_description():
         declare_use_sim_time,
         declare_rgb_info,
         declare_depth_topic,
+        declare_map2d_yaml,
         
         rgbd_to_pointcloud2,
 
+        map_server,
         controller_server,
         planner_server,
         behavior_server,
