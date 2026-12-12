@@ -34,13 +34,15 @@ class KinematicsAGV(Node):
     def __init__(self):
         super().__init__('kinematics_agv')
 
-        self.declare_parameter('wheelbase', 1.965)
+        # [FIX] Harus sama dengan URDF (base_joint x = -1.66) dan dengan robot asli.
+        #       1.965 != 1.66 -> radius belok di sim meleset ~18%.
+        self.declare_parameter('wheelbase', 1.66)
         self.declare_parameter('wheel_radius', 0.235)   # Ok
         self.declare_parameter('track_width', 0.795)    # Ok
-        self.declare_parameter('max_steering_angle', 0.785398163)
-        self.declare_parameter('max_velocity', 2.2)
+        self.declare_parameter('max_steering_angle', 0.453786)
+        self.declare_parameter('max_velocity', 0.5)
         self.declare_parameter('odom_frame_id', 'odom')
-        self.declare_parameter('base_frame_id', 'axle_footprint')
+        self.declare_parameter('base_frame_id', 'base_footprint')
         self.declare_parameter('publish_tf', True)
 
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
@@ -56,6 +58,8 @@ class KinematicsAGV(Node):
         
         self.declare_parameter('direct_odom', True)
         self.declare_parameter('zero_start', True)
+        # [FIX] low-pass untuk kecepatan hasil diferensiasi pose (direct_odom). 1.0 = tanpa filter
+        self.declare_parameter('odom_vel_alpha', 0.3)
 
         self.declare_parameter('left_wheel_joint', 'lr_wheel_joint')
         self.declare_parameter('right_wheel_joint', 'rr_wheel_joint')
@@ -82,6 +86,8 @@ class KinematicsAGV(Node):
         self.direct_odom = self.get_parameter('direct_odom').value
         self.zero_start = self.get_parameter('zero_start').value
         self.is_sim = self.get_parameter('sim').value
+        self.vel_alpha = self.get_parameter('odom_vel_alpha').value
+        self.filt_v = (0.0, 0.0, 0.0)   # vx, vy, wz terfilter
 
         self.left_wheel_joint = self.get_parameter('left_wheel_joint').value
         self.right_wheel_joint = self.get_parameter('right_wheel_joint').value
@@ -247,17 +253,25 @@ class KinematicsAGV(Node):
             pt, ppx, ppy, pyaw = self.prev
             dt = t - pt
 
-            if dt > 0.0:
-                vxw = (x - ppx) / dt
-                vyw = (y - ppy) / dt
+            if dt <= 0.0:
+                return 
 
-                c = math.cos(yaw)
-                s = math.sin(yaw)
+            vxw = (x - ppx) / dt
+            vyw = (y - ppy) / dt
 
-                vx = c * vxw + s * vyw
-                vy = -s * vxw + c * vyw
+            c = math.cos(yaw)
+            s = math.sin(yaw)
 
-                wz = wrap(yaw - pyaw) / dt
+            raw_vx = c * vxw + s * vyw
+            raw_vy = -s * vxw + c * vyw
+            raw_wz = wrap(yaw - pyaw) / dt
+
+            a = self.vel_alpha
+            fvx, fvy, fwz = self.filt_v
+            vx = a * raw_vx + (1.0 - a) * fvx
+            vy = a * raw_vy + (1.0 - a) * fvy
+            wz = a * raw_wz + (1.0 - a) * fwz
+            self.filt_v = (vx, vy, wz)
 
         self.prev = (t, x, y, yaw)
 
@@ -334,10 +348,13 @@ class KinematicsAGV(Node):
             return
 
         rpm = msg.data[0]
-        delta = clamp(msg.data[1], -self.delta_max, self.delta_max)
+        delta_joint = clamp(msg.data[1], -self.delta_max, self.delta_max)
 
-        v = self.rpm_to_mps(rpm)
-        omega = (v / self.L) * math.tan(delta)
+        delta = -delta_joint
+
+        v_wheel = self.rpm_to_mps(rpm)
+        v = v_wheel * math.cos(delta)
+        omega = v_wheel * math.sin(delta) / self.L
 
         if timestamp is None:
             now = time.monotonic()
@@ -393,7 +410,6 @@ class KinematicsAGV(Node):
         odom_msg.pose.pose.position.z = 0.0
         odom_msg.pose.pose.orientation = yaw_to_quaternion(self.theta)
 
-        # Twist dinyatakan dalam frame base (child_frame_id)
         odom_msg.twist.twist.linear.x = v          # m/s
         odom_msg.twist.twist.angular.z = omega     # rad/s
 
@@ -438,7 +454,7 @@ class KinematicsAGV(Node):
                     delta = clamp(delta, -self.delta_max, self.delta_max)
 
             self.last_steering = delta
-            wheel_rpm = self.mps_to_rpm(v)
+            wheel_rpm = self.mps_to_rpm(v / math.cos(delta))
 
         return wheel_rpm, -delta
 
@@ -468,7 +484,7 @@ class KinematicsAGV(Node):
                 r_speed_ms = v_center_ms
                 l_speed_ms = v_center_ms
             else:
-                center_radius = self.L / math.tan(steering)
+                center_radius = self.L / math.sin(steering)
                 yaw_rate = v_center_ms / center_radius
 
                 r_speed_ms = yaw_rate * (center_radius - self.track_width / 2.0)

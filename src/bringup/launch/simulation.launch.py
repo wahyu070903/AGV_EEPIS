@@ -71,7 +71,9 @@ def generate_launch_description():
             {
                 'sim': True,
                 'use_sim_time': True,
-                'direct_control': False,
+                'direct_control': PythonExpression([
+                    "'", mode, "' in ['map', 'map-new', 'remote']"
+                ]),
                 'steering_sign': -1.0
             }
         ]
